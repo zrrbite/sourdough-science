@@ -1147,6 +1147,25 @@ rubber-band readings comparable:
     Compare the pH on days 2–4, the day-4 rise, whether there is a lull, and the day each
     first reaches 2× with a sour smell. The acid account predicts the flake jar skips the
     false rise and the lull (*Flakes in a new start*).
+13. **Can commercial yeast win a place in the starter?** *(Own run, from 2026-12-02.)* A slow,
+    sour starter got a 1:2:2 feed with a little commercial dried yeast in it and nearly
+    doubled in 3–4 h at room temperature ([diary](starter-diary.md)). That first rise is
+    mostly the added cells' gas, not growth. Commercial and sourdough yeasts are often the
+    same species, *S. cerevisiae*, but separate lineages: in Bigey et al. (2021) the
+    industrial strains started fermenting sooner and the sourdough strains were better
+    adapted to a sourdough-like environment. Feed the yeasted jar once a day at 1:10:10 at a
+    measured 22–25°C (chapter 11), beside a control that never got yeast, on the same flour,
+    ratio, place and day, and compare time to peak and height each evening. The best control
+    is some of the same starter from before the yeast went in; failing that, a jar revived
+    from the flakes, compared only once it doubles reliably, since a revived starter starts
+    behind (*Why a revived starter starts weaker*). If the commercial strain cannot grow in
+    the acid, each feed leaves 1/21 of it, about 1/9,000 after three, and the yeasted jar
+    falls back to the control within days. Staying ahead for weeks means it has earned a
+    place; falling behind the control means it is crowding out the starter's own yeast
+    without being better. *(Hypothesis:)* adapting would take generations, about 4.4 a feed
+    or some 130 a month, from a packet that is close to a single clone. The two yeasts match
+    at species level, so open test 7's ITS sequencing cannot say which holds the jar; only
+    strain typing could.
 
 ---
 
@@ -1307,6 +1326,11 @@ rubber-band readings comparable:
 - US Food and Drug Administration (1984). *Water Activity (aw) in Foods*. Inspection
   Technical Guide. https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-technical-guides/water-activity-aw-foods
   — Water activity equals equilibrium relative humidity divided by 100.
+- Bigey F et al. (2021). Evidence for two main domestication trajectories in *Saccharomyces
+  cerevisiae* linked to distinct bread-making processes. *Current Biology* 31(4):722–732. —
+  Industrial and sourdough strains form separate lineages; the industrial strains started
+  fermenting sooner, the sourdough strains were better adapted to a sourdough-like
+  environment. Abstract only; the full text was not read.
 
 ---
 

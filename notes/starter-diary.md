@@ -100,4 +100,5 @@ plain).
 1:5:5 and 1:10:10 feeds, and has added a bit of commercial yeast to it. *(Hypothesis:)* until
 the added yeast has washed out or settled in, a rise reads the added yeast as much as the
 starter's own, so no readiness test or time to peak from here says how the starter itself
-is doing. The dried flakes are the clean, yeast-free fallback.
+is doing. The dried flakes are the clean, yeast-free fallback. [Open test
+13](starter-from-scratch.md#open-tests) sets it up as an experiment.
