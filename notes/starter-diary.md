@@ -83,7 +83,7 @@ taken.
 | 13 | 18 Nov | | 25 / 25 / 25 (1:1:1), out of the fridge, in the oven with the light on | **2×** in 2 h | | | First refresh after "a few days" in the fridge (in since about 17 Nov). Oven temperature not given; it read 28°C on day 11 |
 | 13 | 18 Nov | | Fed again; ratio not given (to confirm) | | | | To rest a while, then back in the fridge, ready for a bake soon (date not set) |
 | 27 | 2 Dec (reported) | | Big feeds since the last entry, to dilute the acid: 1:5:5, 1:10:10 and others; dates, count and temperatures not given (to confirm) | Not "really active"; heights and times to peak not given | | | Martin reads the bacteria as strong. The last reading here was 2× in 2 h at 1:1:1 in the oven (18 Nov) |
-| 27 | 2 Dec (reported) | | A bit of commercial yeast added to a feed; amount, kind (instant, active dry or fresh), ratio and day not given (to confirm) | | | | Ongoing |
+| 27 | 2 Dec (reported) | | 1:2:2 (Martin: "1:2"), with a bit of commercial yeast added; amount, kind (instant, active dry or fresh) and day not given (to confirm) | | | | Ongoing |
 | 27 | 2 Dec (reported) | | | **Almost 2×** | | | The feed with the commercial yeast in it, so the rise is partly that yeast's. Time since the feed and temperature not given (to confirm) |
 
 **From here: the fridge,** fed once a week, on Sundays, Martin's routine. Any ratio from
