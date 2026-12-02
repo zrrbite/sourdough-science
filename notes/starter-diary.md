@@ -62,7 +62,6 @@ taken.
 | 6 | 11 Nov | morning | | About **2×** again | | | No lull on day 6 either. Morning feed not given (to confirm) |
 | 6 | 11 Nov | 16:00 | | Main and 1:2:2 jars both **2×**, before the 19:30 feed | | | About 8½ h after a 07:30 feed, if there was one (to confirm). Down to one jar: keeping the 1:2:2 jar |
 | 6 | 11 Nov | 17:00 | **1:2:2 jar**, the one kept: 20 / 60 / 60 (1:3:3) | | | | First step up to 1:3:3. Fed at 17:00, an hour after it reached 2×, to last until the morning feed; left in the hallway overnight to slow it (temperature not measured) |
-
 | 7 | 12 Nov | morning | | | | | Morning reading and feed not given (to confirm) |
 | 7 | 12 Nov | 17:15 | | **2×** | | | About 9¾ h after a 07:30 feed, if it was then (to confirm) |
 | 7 | 12 Nov | 19:30 | 1:3:3 (amounts not given) | | | | Evening feed, on schedule |
@@ -83,6 +82,8 @@ taken.
 | 12 | 17 Nov | morning | | Has not risen much | | | About 9 h after the 22:00 feed, in the cold office. Not fed, so it can finish its rise |
 | 13 | 18 Nov | | 25 / 25 / 25 (1:1:1), out of the fridge, in the oven with the light on | **2×** in 2 h | | | First refresh after "a few days" in the fridge (in since about 17 Nov). Oven temperature not given; it read 28°C on day 11 |
 | 13 | 18 Nov | | Fed again; ratio not given (to confirm) | | | | To rest a while, then back in the fridge, ready for a bake soon (date not set) |
+| 27 | 2 Dec (reported) | | Big feeds since the last entry, to dilute the acid: 1:5:5, 1:10:10 and others; dates, count and temperatures not given (to confirm) | Not "really active"; heights and times to peak not given | | | Martin reads the bacteria as strong. The last reading here was 2× in 2 h at 1:1:1 in the oven (18 Nov) |
+| 27 | 2 Dec (reported) | | A bit of commercial yeast added to a feed; amount, kind (instant, active dry or fresh), ratio and day not given (to confirm) | | | | Ongoing |
 
 **From here: the fridge,** fed once a week, on Sundays, Martin's routine. Any ratio from
 1:2:2 to 1:5:5 lasts a week; the higher one leaves more food and less acid, so it comes out
@@ -93,3 +94,9 @@ off any liquid and give chapter 11's recovery feed: 1:10:10 with some wholemeal,
 new backup now that it doubles reliably (*Drying a backup and reviving it*). The flour stays
 10% rye, 20% wholemeal and 70% plain (300 g: 100 g of the old 30% mix, 60 g wholemeal, 140 g
 plain).
+
+**2 December: commercial yeast added.** Martin reports the starter not really active after
+1:5:5 and 1:10:10 feeds, and has added a bit of commercial yeast to it. *(Hypothesis:)* until
+the added yeast has washed out or settled in, a rise reads the added yeast as much as the
+starter's own, so no readiness test or time to peak from here says how the starter itself
+is doing. The dried flakes are the clean, yeast-free fallback.
