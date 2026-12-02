@@ -1149,7 +1149,7 @@ rubber-band readings comparable:
     false rise and the lull (*Flakes in a new start*).
 13. **Can commercial yeast win a place in the starter?** *(Own run, from 2026-12-02.)* A slow,
     sour starter got a 1:2:2 feed with a little commercial dried yeast in it and nearly
-    doubled in 3–4 h at room temperature ([diary](starter-diary.md)). That first rise is
+    doubled in 3–4 h at about 23.5°C ([diary](starter-diary.md)). That first rise is
     mostly the added cells' gas, not growth. Commercial and sourdough yeasts are often the
     same species, *S. cerevisiae*, but separate lineages: in Bigey et al. (2021) the
     industrial strains started fermenting sooner and the sourdough strains were better
