@@ -472,6 +472,14 @@ guarantees.
     time-to-peak and height numbers that item 9 and the readiness test depend on. Never in
     the oven. Pour the liquid off a collapsed jar rather than stir it back in. *Stirring,
     and what it moves* has the reasoning.
+12. **Two leads from the literature, untested here.** Four bakery sourdoughs fed for 28 days
+    as a liquid (dough yield 280, 180% hydration) held more yeast and less lactic and acetic
+    acid than the same sourdoughs kept firm (dough yield 160; Di Cagno et al. 2014). And of
+    two bakery mother sponges followed for three years, the one refreshed under moderate
+    refrigeration carried far more bacteria per yeast, which the authors put down mainly to
+    that temperature (Venturi et al. 2012). *(Hypothesis:)* a wetter starter, and fewer days
+    cold, would tilt a sour, slow jar toward its yeast. Neither was a controlled test of
+    one change: the liquid sourdoughs also lost most of their bacterial diversity.
 
 ### Setting the ratio by the interval
 
@@ -1176,10 +1184,23 @@ rubber-band readings comparable:
     the starter's own. Not by sharing it out, since every cell meets the same concentration,
     but perhaps by eating the fructose the bacteria turn into acetic acid (*How they share
     the food*). A yeasted jar that pulls ahead fits that and the added yeast doing the
-    lifting alike; two jars cannot separate them. *(Hypothesis:)* adapting would take generations, about 4.4 a feed
-    or some 130 a month, from a packet that is close to a single clone. The two yeasts match
-    at species level, so open test 7's ITS sequencing cannot say which holds the jar; only
-    strain typing could.
+    lifting alike; two jars cannot separate them. *(Hypothesis:)* adapting would take
+    generations, about 4.4 a feed or some 130 a month, from a packet that is close to a
+    single clone. The two yeasts match at species level, so open test 7's ITS sequencing
+    cannot say which holds the jar; only strain typing could.
+
+    **What is known.** Commercial strains do settle in some starters. Of 38 *S. cerevisiae*
+    strains from North American home starters, 15 fell in the clade of commercial baking and
+    brewing yeasts, which the authors read as commercial yeast added on purpose or by
+    accident (Ruffieux et al. 2026). Commercial baker's yeasts form a few clonal lineages
+    spread worldwide that "recurrently colonize sourdoughs and human hosts" (Rácz et al.
+    2025). Both are preprints. Most sourdough strains are still a lineage of their own,
+    closer to Chinese mantou strains than to commercial ones (both preprints), and mostly
+    diploid where industrial strains are mostly tetraploid (Bigey et al. 2021). None of these
+    followed a single dose: a strain found in a starter may have come in once or many
+    times, and a kitchen that bakes with dried yeast keeps bringing it in (house
+    microbiotas, Minervini et al. 2015). So the control gets its own spoon and is not fed
+    straight after handling dried yeast.
 
 ---
 
@@ -1242,7 +1263,10 @@ rubber-band readings comparable:
 - Venturi M, Guerrini S, Vincenzini M (2012). Stable and non-competitive association of
   *Saccharomyces cerevisiae*, *Candida milleri* and *Lactobacillus sanfranciscensis* during
   manufacture of two traditional sourdough baked goods. *Food Microbiology* 31(1):107–115.
-  — Three years in two bakeries; stable because no main sugar ran out.
+  — Three years in two bakeries; stable because no main sugar ran out. The Panettone
+  sponge, refreshed under moderate refrigeration, had a much higher ratio of LAB to yeast,
+  which the authors ascribe mainly to that temperature. The abstract does not say where the
+  *S. cerevisiae* came from.
 - Carbonetto B, Nidelet T, Guezenec S, Perez M, Segond D, Sicard D (2020). Interactions
   between *Kazachstania humilis* yeast species and lactic acid bacteria in sourdough.
   *Microorganisms* 8(2):240. — No positive interactions in population terms; LAB held the
@@ -1346,11 +1370,38 @@ rubber-band readings comparable:
 - US Food and Drug Administration (1984). *Water Activity (aw) in Foods*. Inspection
   Technical Guide. https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-technical-guides/water-activity-aw-foods
   — Water activity equals equilibrium relative humidity divided by 100.
-- Bigey F et al. (2021). Evidence for two main domestication trajectories in *Saccharomyces
-  cerevisiae* linked to distinct bread-making processes. *Current Biology* 31(4):722–732. —
-  Industrial and sourdough strains form separate lineages; the industrial strains started
-  fermenting sooner, the sourdough strains were better adapted to a sourdough-like
+- Bigey F, Segond D, Friedrich A, Guezenec S, Bourgais A, Huyghe L, Agier N, Nidelet T,
+  Sicard D (2021). Evidence for two main domestication trajectories in *Saccharomyces
+  cerevisiae* linked to distinct bread-making processes. *Current Biology* 31(4):722–732.e5.
+  — 67% of bakery strains fall in two clades: industrial strains, mostly tetraploid and
+  clustering with beer strains; and sourdough strains, mostly diploid with mosaic genomes
+  and more copies of the maltose-utilisation genes, with much gene flow. Industrial strains
+  started fermenting sooner; sourdough strains were better adapted to a sourdough-like
   environment. Abstract only; the full text was not read.
+- Rácz HV, Imre A, Németh B, Antunovics Z, Bazenova R, Bendixsen D, Harmath A, Herman L,
+  Fülep Á, Lopandic K, Máthé E, Póliska S, Pócsi I, Stelkens R, Pfliegler WP (2025).
+  Commercial *Saccharomyces cerevisiae* baker's yeasts: strain redundancy, genome
+  plasticity, and colonization of the sourdough environment and the human body. *bioRxiv*
+  preprint, doi:10.1101/2025.02.07.637159. — 49 new and 183 earlier bakery isolates.
+  Commercial strains are a mixed-origin clade of a few clonal lineages spread worldwide,
+  which recurrently colonise sourdoughs and human hosts; traditional European sourdough
+  strains are closer to Chinese mantou lineages than to commercial ones. Not peer-reviewed;
+  abstract only.
+- Ruffieux M, Brandt N, Guttierez A, Wolfe BE, Dunn RR, Smukowski Heil C (2026). Insights from
+  sourdough redefine the domestication landscape of baker's yeast. *bioRxiv* preprint,
+  doi:10.64898/2026.04.29.721752. — 38 *S. cerevisiae* strains from 50 North American
+  starters, chosen from over 500 donated, set against about 2,900 public genomes. Sourdough
+  strains are distinct from commercial baking strains and from the wild around them, and
+  share ancestry with Asian grain fermentations such as mantou. 15 of the 38 fell in the
+  baking-and-brewing superclade, read as commercial yeast introduced on purpose or by
+  accident. Not peer-reviewed; the abstract and the start of the results were read.
+- Di Cagno R, Pontonio E, Buchin S, De Angelis M, Lattanzi A, Valerio F, Gobbetti M,
+  Calasso M (2014). Diversity of the lactic acid bacterium and yeast microbiota in the
+  switch from firm- to liquid-sourdough fermentation. *Applied and Environmental
+  Microbiology* 80(10):3161–3172. — Four type I sourdoughs fed for 28 days firm (dough yield
+  160) and liquid (280). The liquid ones had the most yeast, the least lactic and acetic acid
+  and a simpler, persistent microbiota; the firm ones more acetic acid and ethyl acetate.
+  Abstract only.
 
 ---
 
