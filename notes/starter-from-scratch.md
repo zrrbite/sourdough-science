@@ -277,6 +277,16 @@ to 7, and *F. sanfranciscensis* grew between pH 3.9 and 6.7. Undissociated aceti
 the limit: the yeast stopped at 150 mmol/L, while the bacterium tolerated more than 160
 (Gänzle et al. 1998).
 
+Fructose sets how much acetic acid the bacteria make. Heterofermentative lactobacilli use it
+as an electron acceptor, and make acetate instead of ethanol when it is there (Stolz et al.
+1995). A sourdough strain that could not grow on fructose alone used it alongside maltose,
+and made more lactic and especially more acetic acid; 6 g of fructose per kilogram of wheat
+dough was enough to raise the dough's acidity and acetic acid (Gobbetti et al. 1995).
+*(Hypothesis:)* a yeast that takes the fructose first leaves the bacteria less of it, and so
+less of the acid the yeast tolerates least. Nothing found here measured that in a starter.
+Flour carries little free fructose, and the yeast's ethanol and the amino acids it supplies
+the bacteria push the other way, so the net is unknown (open test 13).
+
 ### Is it a symbiosis?
 
 Loosely, yes: the partners live together and stay together. Strictly, the evidence is
@@ -1162,7 +1172,11 @@ rubber-band readings comparable:
     the acid, each feed leaves 1/21 of it, about 1/9,000 after three, and the yeasted jar
     falls back to the control within days. Staying ahead for weeks means it has earned a
     place; falling behind the control means it is crowding out the starter's own yeast
-    without being better. *(Hypothesis:)* adapting would take generations, about 4.4 a feed
+    without being better. Martin's idea is that the added yeast takes some of the acid off
+    the starter's own. Not by sharing it out, since every cell meets the same concentration,
+    but perhaps by eating the fructose the bacteria turn into acetic acid (*How they share
+    the food*). A yeasted jar that pulls ahead fits that and the added yeast doing the
+    lifting alike; two jars cannot separate them. *(Hypothesis:)* adapting would take generations, about 4.4 a feed
     or some 130 a month, from a packet that is close to a single clone. The two yeasts match
     at species level, so open test 7's ITS sequencing cannot say which holds the jar; only
     strain typing could.
@@ -1237,6 +1251,12 @@ rubber-band readings comparable:
   lactic acid bacteria and yeasts: metabolism of amino acids. *World Journal of
   Microbiology and Biotechnology* 10(3):275–279. — Yeasts supplied valine and leucine;
   lactobacilli grew faster in co-culture.
+- Gobbetti M, Corsetti A, Rossi J (1995). Maltose-fructose co-fermentation by
+  *Lactobacillus brevis* subsp. *lindneri* CB1 fructose-negative strain. *Applied
+  Microbiology and Biotechnology* 42:939–944. — A strain that cannot grow on fructose alone
+  used it alongside maltose, with a higher cell yield and more lactic and especially acetic
+  acid; 6 g fructose per kg of wheat dough raised titratable acidity and acetic acid.
+  Abstract only, from its AGRIS record; the full text was not read.
 - Ehrmann MA, Vogel RF (1998). Maltose metabolism of *Lactobacillus sanfranciscensis*:
   cloning and heterologous expression of the key enzymes, maltose phosphorylase and
   phosphoglucomutase. *FEMS Microbiology Letters* 169(1):81–86.
