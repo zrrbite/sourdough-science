@@ -86,6 +86,7 @@ taken.
 | 27 | 2 Dec (reported) | | 1:2:2 (Martin: "1:2"), with a bit of commercial yeast added; amount, kind (instant, active dry or fresh) and day not given (to confirm) | | | | Ongoing |
 | 27 | 2 Dec (reported) | | | **Almost 2×** in 3–4 h | | | After the 1:2:2 feed with the commercial yeast in it, at about 23.5°C in the jar. The rise is partly the added yeast's, so it does not yet say how the starter's own yeast is doing |
 | 27 | 2 Dec (reported) | | **Control jar**: some of the same starter from before the yeast went in, never yeasted; last feed not given (to confirm) | Very slow | | Acid dominant (Martin's reading) | The control for open test 13. About 23.5°C in the jar, so not slowed by cold |
+| 49 | 24 Dec (reported) | | Feeds since 2 Dec not given (to confirm) | "Now it's good"; heights and times to peak not given | | | Martin: harder than his last start, with less time to look after it and acid building up. Which jar he means, the yeasted one or open test 13's control, not given (to confirm) |
 
 **From here: the fridge,** fed once a week, on Sundays, Martin's routine. Any ratio from
 1:2:2 to 1:5:5 lasts a week; the higher one leaves more food and less acid, so it comes out
