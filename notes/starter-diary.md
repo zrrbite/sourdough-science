@@ -104,3 +104,40 @@ the added yeast has washed out or settled in, a rise reads the added yeast as mu
 starter's own, so no readiness test or time to peak from here says how the starter itself
 is doing. The dried flakes are the clean, yeast-free fallback. [Open test
 13](starter-from-scratch.md#open-tests) sets it up as an experiment.
+
+**24 December: a mother and a child.** Good again on day 49, the starter becomes two jars,
+Martin's routine from here. The mother is kept cold and steady, and the child, spawned from
+it, does the warm work. It follows chapter 08's advice to keep the mother out of the hot
+builds, and chapter 11's case for a backup that takes none of the risks. The warm feeds
+before a bake (above) are now the child's.
+
+- **The mother** stays in the fridge and never sees heat, which is what gave Martin trouble
+  last time. Fed on Sundays as above. After the feed it sits on the table for a few hours
+  to ferment a little, then goes back in the cold.
+- **The child** is spawned from the mother, with a clean spoon, and lives on the table:
+  warmer, more feeds, and sometimes left to ferment fully past its peak. It does the warm
+  feeds before a bake. *Getting the most active starter* in the note has the levers: warm
+  but not hot, and fed at peak. *(Hypothesis:)* fully past peak now and then does no harm,
+  but as a habit it favours the bacteria, since the yeast suffers first.
+- **If the child misbehaves or moves out,** the mother spawns a new one. Coming straight
+  from the cold, it needs two or three warm feeds before it is lively.
+- **Back-feed** (Martin's idea). When the child is doing really well, with its peak under
+  control, a little of it goes into the mother with the Sunday feed, before the hours on the
+  table and the fridge. Only:
+  1. once fresh flakes exist, so a clean copy is in the cupboard;
+  2. from a child that smells right: no sharp vinegar, no film, not boozy. More vinegar
+     bacteria went with a slower rise (Landis et al. 2021);
+  3. with nothing over about 35°C in the child's recent past;
+  4. taken at the child's peak, and small: 15 g of mother and 5 g of child as the starter
+     in a 1:5:5 feed (20 / 100 / 100);
+  5. while open test 13 runs, never from the yeasted jar into the control's line.
+
+  Each back-feed gets a row in the table. *(Hypothesis, untested:)* a yeast-rich child tops
+  up the mother's yeast before a week in the cold, which tilts a culture toward its
+  bacteria (Venturi et al. 2012). The cost: once they mix, a side-by-side feed no longer
+  shows how far the child has moved.
+- **Flakes, the grandmother:** a new batch now that it is good, some dried at peak and some
+  just past it, labelled (open test 4). Which jar and which stage, to confirm.
+- **Now and then, a side-by-side:** both jars on the same 1:2:2 feed in the same spot,
+  timed to peak, height measured. A child that wins two or three times running can become
+  the mother, and the old one is kept until the new one has proven itself.
