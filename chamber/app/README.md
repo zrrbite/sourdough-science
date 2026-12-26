@@ -1,7 +1,7 @@
 # Proofing — the box's temperature on an iPhone
 
-An app with one screen: the temperature in the box, whether the box is
-right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
+An app with one screen: the temperature in the box and at a second Shimmer, whether
+the box is right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
     covered Shimmer → radio → base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
@@ -15,15 +15,17 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 | [`server/proofing_box.py`](server/proofing_box.py) | reads the dock and serves the temperature. Standard library only |
 | [`ios/`](ios/) | the app |
 
-The app shows one temperature: the one in the box, large, judged against the range, and
-with when it was last seen, to the second. After a minute with nothing it says "Silent"
-instead. What can't be, such as 81 °C, is shown as a fault: a wire may be off.
+Two temperatures are shown, each with when it was last seen, to the second. **Box** is the
+one that matters: it is large, and judged against the range. Under it is the other
+Shimmer's, named by how it is connected: **Radio Shimmer** or **USB Shimmer**. After a
+minute with nothing from one, the app says "Silent" instead. What can't be, such as 81 °C,
+is shown as a fault: a wire may be off.
 
-The server reads both Shimmers, and serves both: the covered one, which comes by radio
-every four seconds or so (a third of them may be lost on the way), and the base station's
-own, from the Shimmer in the dock. Either can be the one in the box, and the server can't
-tell which: it goes by `monitor.py`, or, when it reads the dock itself, by `--docked box`
-if the base station is the one in the box.
+The server reads both Shimmers: the covered one, which comes by radio every four seconds
+or so (a third of them may be lost on the way), and the base station's own, from the one
+in the dock. Either can be the one in the box, and the server can't tell which: it goes by
+`monitor.py`, or, when it reads the dock itself, by `--docked box` if the base station is
+the one in the box.
 
 **The sensors have not been checked against another thermometer.** Until they have,
 the numbers may be off by a degree or more.

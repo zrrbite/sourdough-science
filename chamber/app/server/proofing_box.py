@@ -112,7 +112,7 @@ TEMPERATURE = 0x56  # from the base station: its own; by radio: the sender's
 BY_RADIO = 0x57  # a packet it heard: who sent it, its type, how strong it was, and what it said
 RADIO_SENDER = 1
 BOX, OTHER = "box", "other"  # where a temperature is from, as the app is told
-UNITS = {False: "base station", True: "covered Shimmer"}  # by whether it is heard by radio
+UNITS = {False: "USB Shimmer", True: "Radio Shimmer"}  # by whether it is heard by radio
 CAN_BE = -20, 60  # a wire that is off, or a sensor out of its range, gives -50 or 81
 
 
@@ -372,8 +372,7 @@ class Box:
         return self.sensors[BOX].celsius(now)
 
     def state(self, now):
-        other = UNITS[not self.by_radio]
-        names = {BOX: "Box (%s)" % UNITS[self.by_radio], OTHER: other[0].upper() + other[1:]}
+        names = {BOX: "Box", OTHER: UNITS[not self.by_radio]}
         return {"now": now, "low": self.low, "high": self.high,
                 "sensors": [dict(self.sensors[whose].state(now), id=whose, name=names[whose])
                             for whose in (BOX, OTHER)]}

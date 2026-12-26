@@ -203,9 +203,9 @@ class Served(unittest.TestCase):
             self.assertEqual((main["id"], main["celsius"]), ("box", 26.4))
             self.assertAlmostEqual(main["readAt"], now, delta=1)
             self.assertEqual((other["id"], other["celsius"], other["fault"]), ("other", 21, False))
-            self.assertEqual((main["name"], other["name"]), ("Box (covered Shimmer)", "Base station"))
+            self.assertEqual((main["name"], other["name"]), ("Box", "USB Shimmer"))
             box.placed(False)
-            self.assertEqual([s["name"] for s in box.state(now)["sensors"]], ["Box (base station)", "Covered Shimmer"])
+            self.assertEqual([s["name"] for s in box.state(now)["sensors"]], ["Box", "Radio Shimmer"])
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(url + "/", timeout=5)
             self.assertEqual(e.exception.code, 404)
