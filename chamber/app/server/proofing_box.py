@@ -3,7 +3,7 @@
 
 There are two of them: one in the box, which sends its temperature by radio
 every four seconds or so, and the base station in its USB dock, which passes
-that on and has a sensor of its own, for the room. This reads the dock, keeps half a day of it, a value a
+that on and has a sensor of its own. This reads the dock, keeps half a day of it, a value a
 minute, and serves it to the app (GET /temperature.json) on the home Wi-Fi.
 It runs wherever the dock is plugged in: on a Mac to try it, on the Pi for
 good. The app finds it by the name it gives itself there, not by address.
@@ -110,7 +110,8 @@ def message(frame):
 TEMPERATURE = 0x56  # from the base station: its own; by radio: the sender's
 BY_RADIO = 0x57  # a packet it heard: who sent it, its type, how strong it was, and what it said
 RADIO_SENDER = 1
-BOX, ROOM = "box", "room"  # where a temperature is from, as the app is told
+BOX, OTHER = "box", "other"  # where a temperature is from, as the app is told
+UNITS = {False: "base station", True: "covered Shimmer"}  # by whether it is heard by radio
 CAN_BE = -20, 60  # a wire that is off, or a sensor out of its range, gives -50 or 81
 
 
@@ -208,18 +209,20 @@ def read_dock(port, heard):
         time.sleep(3)
 
 
-MONITORS = {"box": BOX, "other": ROOM}  # its names for them
+MONITORS = {"box": BOX, "other": OTHER}  # its names for them
 
 
-def read_monitor(url, heard, since):
+def read_monitor(url, heard, since, placed):
     """The temperatures from monitor.py's page, which has the dock to itself
     while it runs. What it has kept comes first; since says from when, for
-    each sensor."""
+    each sensor. placed is told whether the one in the box is the one heard by
+    radio, which is the monitor's to say."""
     said, hours = None, KEEP_S / 3600
     while True:
         try:
             with urllib.request.urlopen("%s/data?hours=%g" % (url.rstrip("/"), hours), timeout=10) as r:
                 page = json.loads(r.read())
+            placed(not page["otherByRadio"])
             for key, whose in MONITORS.items():
                 for at, celsius in page[key]:
                     if at > since[whose]:
@@ -238,9 +241,9 @@ def read_monitor(url, heard, since):
 
 def demo(whose, now):
     """A box that warms up over 20 minutes and then wanders about 27, and the
-    room it is in."""
+    other one in the kitchen beside it."""
     minutes = now / 60 % 240
-    if whose == ROOM:
+    if whose == OTHER:
         return 22.4 + 0.5 * math.sin(minutes / 30) + 0.05 * math.sin(now)
     return 27 - 6 * math.exp(-minutes / 6) + 0.6 * math.sin(minutes / 14) + 0.05 * math.sin(now)
 
@@ -336,19 +339,26 @@ class Sensor:
 class Box:
     """Both sensors, and the range that the one in the box should be in."""
 
-    def __init__(self, folder=None, low=LOW, high=HIGH):
+    def __init__(self, folder=None, low=LOW, high=HIGH, by_radio=True):
+        self.by_radio = by_radio  # whether the one in the box is
         self.low, self.high = low, high
-        self.sensors = {whose: Sensor(folder and os.path.join(folder, whose + ".csv")) for whose in (BOX, ROOM)}
+        self.sensors = {whose: Sensor(folder and os.path.join(folder, whose + ".csv")) for whose in (BOX, OTHER)}
 
     def add(self, whose, celsius, now):
         self.sensors[whose].add(celsius, now)
+
+    def placed(self, by_radio):
+        self.by_radio = by_radio
 
     def celsius(self, now):
         return self.sensors[BOX].celsius(now)
 
     def state(self, now):
+        other = UNITS[not self.by_radio]
+        names = {BOX: "Box (%s)" % UNITS[self.by_radio], OTHER: other[0].upper() + other[1:]}
         return {"now": now, "low": self.low, "high": self.high,
-                "sensors": [dict(self.sensors[whose].state(now), id=whose) for whose in (BOX, ROOM)]}
+                "sensors": [dict(self.sensors[whose].state(now), id=whose, name=names[whose])
+                            for whose in (BOX, OTHER)]}
 
 
 class Watch:
@@ -442,8 +452,8 @@ def main():
     p.add_argument("--high", type=float, default=HIGH)
     p.add_argument("--ntfy", metavar="TOPIC", help="tell the phone when the box has been out of its range")
     p.add_argument("--ntfy-server", default="https://ntfy.sh")
-    p.add_argument("--docked", choices=(BOX, ROOM), default=ROOM,
-                   help="where the base station's own sensor is (default: room); the one by radio is in the other")
+    p.add_argument("--docked", choices=(BOX, OTHER), default=OTHER,
+                   help="whether the base station's own sensor is the one in the box (default: other)")
     p.add_argument("--monitor", metavar="URL", help="ask monitor.py instead, and leave the dock alone")
     p.add_argument("--demo", action="store_true", help="made-up readings, and nothing is kept")
     a = p.parse_args()
@@ -460,7 +470,7 @@ def main():
                                   for i in range(180, 0, -1))
     else:
         os.makedirs(a.dir, exist_ok=True)
-        box = Box(a.dir, a.low, a.high)
+        box = Box(a.dir, a.low, a.high, by_radio=a.docked == OTHER)
     server = make_server(box, a.host, a.http_port)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     if a.ntfy and not a.demo:
@@ -475,8 +485,9 @@ def main():
             time.sleep(1)
         if a.monitor:
             read_monitor(a.monitor, box.add, {whose: sensor.minutes[-1][0] + 60 if sensor.minutes else 0
-                                              for whose, sensor in box.sensors.items()})
-        radio = BOX if a.docked == ROOM else ROOM
+                                              for whose, sensor in box.sensors.items()},
+                         box.placed)
+        radio = BOX if a.docked == OTHER else OTHER
         read_dock(a.port, lambda by_radio, celsius: box.add(radio if by_radio else a.docked, celsius, time.time()))
     except KeyboardInterrupt:
         pass

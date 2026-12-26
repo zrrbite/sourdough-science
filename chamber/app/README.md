@@ -1,9 +1,9 @@
 # Proofing — the box's temperature on an iPhone
 
-An app with one screen: the temperature in the box and in the room, whether the box is
+An app with one screen: the temperature in the box and at a second sensor, whether the box is
 right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
-    Shimmer in the box → radio → base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
+    covered Shimmer → radio → base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
 <img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours. An earlier version, with one sensor">
 
@@ -16,10 +16,12 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 | [`ios/`](ios/) | the app |
 
 Two temperatures are shown. **Box** is the one that matters: it is shown large, judged
-against the range, and told about. It comes by radio from a Shimmer in the box, every
-four seconds or so; a third of them may be lost on the way. **Room** is the base
-station's own, from the Shimmer in the dock. If the base station is the one in the
-box, start the server with `--docked box`.
+against the range, and told about. The other one is shown under it. One comes by radio
+from the covered Shimmer, every four seconds or so (a third of them may be lost on the
+way); the other is the base station's own, from the Shimmer in the dock. Either can be the
+one in the box, and the app says which it is. The server can't tell where they are: it
+goes by `monitor.py`, or, when it reads the dock itself, by `--docked box` if the base
+station is the one in the box.
 
 After a minute with nothing, the app says since when a sensor has been silent. One that
 says what can't be, such as 81 °C, is shown as a fault: a wire may be off.

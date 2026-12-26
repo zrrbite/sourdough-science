@@ -2,8 +2,8 @@ import Foundation
 
 /// The temperatures, as ../server/proofing_box.py tells them.
 public struct ProofingReading: Decodable, Equatable, Sendable {
-    /// Where a sensor is.
-    public enum Place: String, Sendable { case box, room }
+    /// The one in the box, or not. Which Shimmer that is can change: its name says.
+    public enum Place: String, Sendable { case box, other }
     public enum State: Sendable { case cold, right, warm }
 
     public struct Point: Equatable, Identifiable, Sendable {
@@ -16,6 +16,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
 
     public struct Sensor: Equatable, Identifiable, Sendable {
         public let id: Place
+        public let name: String
         /// nil when it hasn't been heard for a while.
         public let celsius: Double?
         /// It says what can't be: a wire is off, or it is broken.
@@ -29,6 +30,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
     /// A sensor's line in the graph.
     struct Line: Identifiable {
         let id: Place
+        let name: String
         let points: [Point]
     }
 
@@ -48,7 +50,8 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
     func lines(hours: Int) -> [Line] {
         guard let last = sensors.compactMap(\.points.last?.at).max() else { return [] }
         return sensors.map { sensor in
-            Line(id: sensor.id, points: sensor.points.filter { last.timeIntervalSince($0.at) <= Double(hours) * 3600 })
+            Line(id: sensor.id, name: sensor.name,
+                 points: sensor.points.filter { last.timeIntervalSince($0.at) <= Double(hours) * 3600 })
         }
     }
 
@@ -56,6 +59,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
 
     private struct Told: Decodable {
         let id: String
+        let name: String
         let celsius: Double?
         let fault: Bool?
         let readAt: Double?
@@ -82,7 +86,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
                     last = minute[0]
                     points.append(Point(at: date(last), celsius: minute[1], run: run))
                 }
-                return Sensor(id: place, celsius: told.celsius, isFaulty: told.fault ?? false,
+                return Sensor(id: place, name: told.name, celsius: told.celsius, isFaulty: told.fault ?? false,
                               readAt: told.readAt.map(date), points: points)
             }
         }

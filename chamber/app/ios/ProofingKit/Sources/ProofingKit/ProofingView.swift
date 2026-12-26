@@ -7,7 +7,7 @@ enum Look {
     static let card = Color(red: 0.15, green: 0.13, blue: 0.11)
     // The two lines, told apart by colour-blind eyes too.
     static let box = Color(red: 0.79, green: 0.51, blue: 0.22)
-    static let room = Color(red: 0.36, green: 0.56, blue: 0.82)
+    static let other = Color(red: 0.36, green: 0.56, blue: 0.82)
     static let warm = Color(red: 0.95, green: 0.36, blue: 0.30)
     static let unsure = Color(red: 0.97, green: 0.80, blue: 0.30)
     static let right = Color(red: 0.42, green: 0.82, blue: 0.45)
@@ -18,8 +18,7 @@ enum Look {
 }
 
 extension ProofingReading.Place {
-    var name: String { self == .box ? "Box" : "Room" }
-    var colour: Color { self == .box ? Look.box : Look.room }
+    var colour: Color { self == .box ? Look.box : Look.other }
 }
 
 /// The app's one screen: the main temperature large, whether that is right,
@@ -61,7 +60,7 @@ public struct ProofingView: View {
     private func figure(_ reading: ProofingReading) -> some View {
         let state = box.isFound ? reading.state : nil
         return VStack(alignment: .leading, spacing: 4) {
-            name(reading.main.id)
+            name(reading.main)
             Text(state == nil ? "–" : degrees(reading.main.celsius ?? 0))
                 .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(state == nil ? Look.dim : .white)
@@ -88,16 +87,16 @@ public struct ProofingView: View {
     }
 
     /// Its name, with the colour of its line: the graph's legend.
-    private func name(_ place: ProofingReading.Place) -> some View {
+    private func name(_ sensor: ProofingReading.Sensor) -> some View {
         HStack(spacing: 8) {
-            Capsule().fill(place.colour).frame(width: 16, height: 4)
-            Text(place.name).foregroundStyle(Look.dim)
+            Capsule().fill(sensor.id.colour).frame(width: 16, height: 4)
+            Text(sensor.name).foregroundStyle(Look.dim)
         }
     }
 
     private func other(_ sensor: ProofingReading.Sensor) -> some View {
         HStack {
-            name(sensor.id)
+            name(sensor)
             Spacer()
             if box.isFound, let celsius = sensor.celsius {
                 Text(degrees(celsius)).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(.white)
@@ -137,12 +136,13 @@ public struct ProofingView: View {
     /// What a line has at the time touched.
     private struct Touched: Identifiable {
         let id: ProofingReading.Place
+        let name: String
         let point: ProofingReading.Point
     }
 
     private func graph(_ lines: [ProofingReading.Line], _ range: ClosedRange<Double>) -> some View {
         let shown: [Touched] = touched.map { at in
-            lines.compactMap { line in nearest(line.points, at).map { Touched(id: line.id, point: $0) } }
+            lines.compactMap { line in nearest(line.points, at).map { Touched(id: line.id, name: line.name, point: $0) } }
         } ?? []
         let points = lines.flatMap(\.points)
         let all = points.map(\.celsius) + [range.lowerBound - 1, range.upperBound + 1]
@@ -162,7 +162,7 @@ public struct ProofingView: View {
                                  series: .value("Run", "\(line.id.rawValue) \(point.run)"))
                             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                             .foregroundStyle(line.id.colour)
-                            .accessibilityLabel(line.id.name)
+                            .accessibilityLabel(line.name)
                     }
                 }
                 if let first = shown.first {
@@ -211,7 +211,7 @@ public struct ProofingView: View {
                         Text(degrees(it.point.celsius)).foregroundStyle(.white)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(it.id.name) \(degrees(it.point.celsius))")
+                    .accessibilityLabel("\(it.name) \(degrees(it.point.celsius))")
                 }
             } else {
                 Text("Touch the graph for a time").foregroundStyle(Look.dim)

@@ -95,9 +95,9 @@ class Dock(unittest.TestCase):
 
     def test_the_monitor_is_asked_and_nothing_is_heard_twice(self):
         class Monitor(BaseHTTPRequestHandler):
-            pages = [{"box": [[100, 26.1], [160, 26.2]], "other": []}, {},
+            pages = [{"box": [[100, 26.1], [160, 26.2]], "other": [], "otherByRadio": False}, {},
                      {"box": [[160, 26.2], [165, 26.3]], "other": [[90, 20], [165, 21.5]],
-                      "boxInfo": {"fault": False}, "otherInfo": {"fault": True}}]
+                      "otherByRadio": True, "boxInfo": {"fault": False}, "otherInfo": {"fault": True}}]
 
             def do_GET(self):
                 self.send_response(200)
@@ -107,7 +107,7 @@ class Dock(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
-        server, heard = HTTPServer(("127.0.0.1", 0), Monitor), []
+        server, heard, placed = HTTPServer(("127.0.0.1", 0), Monitor), [], []
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
         class Enough(Exception):
@@ -119,11 +119,12 @@ class Dock(unittest.TestCase):
 
         with mock.patch.object(pb.time, "sleep", sleep), self.assertRaises(Enough):
             pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got),
-                            {pb.BOX: 100, pb.ROOM: 100})
+                            {pb.BOX: 100, pb.OTHER: 100}, placed.append)
         server.shutdown()
         server.server_close()
-        self.assertEqual(heard.pop()[:2], (pb.ROOM, None))
-        self.assertEqual(heard, [(pb.BOX, 26.2, 160), (pb.BOX, 26.3, 165), (pb.ROOM, 21.5, 165)])
+        self.assertEqual(placed, [True, False])
+        self.assertEqual(heard.pop()[:2], (pb.OTHER, None))
+        self.assertEqual(heard, [(pb.BOX, 26.2, 160), (pb.BOX, 26.3, 165), (pb.OTHER, 21.5, 165)])
 
     def test_a_real_terminal_is_read_until_it_goes(self):
         ours, theirs = os.openpty()
@@ -178,7 +179,7 @@ class Kept(unittest.TestCase):
 class Served(unittest.TestCase):
     def test_the_app_is_answered(self):
         now, box = time.time(), pb.Box()
-        box.add(pb.ROOM, 21, now)
+        box.add(pb.OTHER, 21, now)
         self.assertIsNone(box.celsius(now))
         box.add(pb.BOX, 26.4, now)
         self.assertEqual(box.celsius(now), 26.4)
@@ -192,7 +193,10 @@ class Served(unittest.TestCase):
             main, other = got["sensors"]
             self.assertEqual((main["id"], main["celsius"]), ("box", 26.4))
             self.assertAlmostEqual(main["readAt"], now, delta=1)
-            self.assertEqual((other["id"], other["celsius"], other["fault"]), ("room", 21, False))
+            self.assertEqual((other["id"], other["celsius"], other["fault"]), ("other", 21, False))
+            self.assertEqual((main["name"], other["name"]), ("Box (covered Shimmer)", "Base station"))
+            box.placed(False)
+            self.assertEqual([s["name"] for s in box.state(now)["sensors"]], ["Box (base station)", "Covered Shimmer"])
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(url + "/", timeout=5)
             self.assertEqual(e.exception.code, 404)
