@@ -2,8 +2,8 @@ import Foundation
 
 /// The temperatures, as ../server/proofing_box.py tells them.
 public struct ProofingReading: Decodable, Equatable, Sendable {
-    /// Whose a sensor is: the docked Shimmer has one, and the second one, heard by radio.
-    public enum Place: String, Sendable { case base, second }
+    /// Where a sensor is.
+    public enum Place: String, Sendable { case box, room }
     public enum State: Sendable { case cold, right, warm }
 
     public struct Point: Equatable, Identifiable, Sendable {
@@ -18,7 +18,9 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         public let id: Place
         /// nil when it hasn't been heard for a while.
         public let celsius: Double?
-        /// When it was last heard; nil: never.
+        /// It says what can't be: a wire is off, or it is broken.
+        public let isFaulty: Bool
+        /// When it last said a temperature; nil: never.
         public let readAt: Date?
         /// A mean a minute, oldest first, up to half a day of them.
         public let points: [Point]
@@ -55,6 +57,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
     private struct Told: Decodable {
         let id: String
         let celsius: Double?
+        let fault: Bool?
         let readAt: Double?
         let minutes: [[Double]]
     }
@@ -79,7 +82,8 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
                     last = minute[0]
                     points.append(Point(at: date(last), celsius: minute[1], run: run))
                 }
-                return Sensor(id: place, celsius: told.celsius, readAt: told.readAt.map(date), points: points)
+                return Sensor(id: place, celsius: told.celsius, isFaulty: told.fault ?? false,
+                              readAt: told.readAt.map(date), points: points)
             }
         }
         guard let first = all.first else {

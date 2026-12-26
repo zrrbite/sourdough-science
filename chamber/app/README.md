@@ -1,9 +1,9 @@
 # Proofing — the box's temperature on an iPhone
 
-An app with one screen: the temperature of two sensors, whether the main one is
+An app with one screen: the temperature in the box and in the room, whether the box is
 right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
-    (second Shimmer → radio →) base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
+    Shimmer in the box → radio → base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
 <img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours. An earlier version, with one sensor">
 
@@ -15,24 +15,22 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 | [`server/proofing_box.py`](server/proofing_box.py) | reads the dock and serves the temperature. Standard library only |
 | [`ios/`](ios/) | the app |
 
-The two sensors are the base station's own (on the Shimmer in the dock, which is in the
-box with the dough for now) and one on a second Shimmer. The base station's is the main
-one: it is shown large, judged against the range, and told about. `--main second` makes it
-the other.
+Two temperatures are shown. **Box** is the one that matters: it is shown large, judged
+against the range, and told about. It comes by radio from a Shimmer in the box, every
+four seconds or so; a third of them may be lost on the way. **Room** is the base
+station's own, from the Shimmer in the dock. If the base station is the one in the
+box, start the server with `--docked box`.
 
-The second Shimmer sends its temperature by radio every four seconds or so; a third
-of them may be lost on the way. After a minute with none, the app says since when
-it has been silent. **That has not been tried with the real one yet**: its
-program is built but not loaded, and the test packet is made up.
+After a minute with nothing, the app says since when a sensor has been silent. One that
+says what can't be, such as 81 °C, is shown as a fault: a wire may be off.
 
-**The sensor has not been checked against another thermometer.** Until it has,
-the number may be off by a degree or more.
+**The sensors have not been checked against another thermometer.** Until they have,
+the numbers may be off by a degree or more.
 
 ## Trying it on the Mac
 
     chamber/app/server/proofing_box.py --demo     # made-up readings, no dock
     chamber/app/server/proofing_box.py            # the real ones
-    chamber/app/server/proofing_box.py --main second # the second one is the main one
 
 Only one program can read the dock at a time. While `monitor.py` has it, get the
 temperatures from that instead, with `--monitor http://localhost:8790`. The Mac has to stay awake, and may ask whether Python can accept
@@ -63,7 +61,7 @@ it to the server:
 
     proofing_box.py --ntfy <topic>
 
-It says so once when the main sensor has been right and then has been outside 25 to 29 °C
+It says so once when the box has been right and then has been outside 25 to 29 °C
 (`--low`, `--high`) for five minutes. An empty box, or one still warming up, says
 nothing. A sensor or server that goes quiet isn't told either: the app shows
 that, the notifications don't. Anyone who knows the topic can read it.

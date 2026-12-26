@@ -22,8 +22,8 @@ CAUGHT = [("7e4500ffff000006005601d095980b97d5d07e", 26.59),
 # The older program's, with no temperature in it.
 CAUGHT_BY_RADIO = "7e4500ffff0000130057000154d300ae06ffffff00000000ca240000008a397e"
 
-# Made up, as the second one's program is to send it: 27.0, at -60 dBm.
-FROM_THE_SECOND = "7e4500ffff00000a0057000156f1002a96640b9575f97e"
+# Made up, as the program for the box sends it: 27.0, at -60 dBm.
+BY_RADIO_27 = "7e4500ffff00000a0057000156f1002a96640b9575f97e"
 
 
 def framed(body):
@@ -37,10 +37,10 @@ ODD = bytes([0x45, 0, 0xFF, 0xFF, 0, 1, 2, 0, 7, 0x7E, 0x7D])
 
 class Wire(unittest.TestCase):
     def test_both_are_heard_and_nobody_else(self):
-        everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + FROM_THE_SECOND
+        everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + BY_RADIO_27
         said = [pb.message(f) for f in pb.Frames().feed(bytes.fromhex(everything))]
         got = [t and (t[0], round(t[1], 2)) for t in map(pb.temperature, said)]
-        self.assertEqual(got, [(pb.BASE, c) for _, c in CAUGHT] + [None, (pb.SECOND, 27.0)])
+        self.assertEqual(got, [(False, c) for _, c in CAUGHT] + [None, (True, 27.0)])
         kind, sender, payload = said[-1]
         for other in (b"\x00\x02" + payload[2:], payload[:-1], payload[:3], b""):
             self.assertIsNone(pb.temperature((kind, sender, other)))
@@ -71,7 +71,19 @@ class Wire(unittest.TestCase):
 
     def test_a_loose_wire_is_no_temperature(self):
         for centimv in (0, 65535):
-            self.assertIsNone(pb.temperature((pb.TEMPERATURE, 0, struct.pack(">HHH", 1, centimv, 2967))))
+            sensor = pb.Sensor()
+            sensor.add(27.0, 0)
+            for at in range(1, 61):
+                sensor.add(pb.temperature((pb.TEMPERATURE, 0, struct.pack(">HHH", 1, centimv, 2967)))[1], at)
+                state = sensor.state(at)
+                # A bad one or two are a spike; after a while it is a fault.
+                self.assertEqual((state["celsius"], state["fault"]), (27.0, False) if at <= 30 else (None, True))
+            sensor.add(None, 61)
+            self.assertTrue(sensor.state(61)["fault"])
+            sensor.add(26.0, 62)
+            self.assertEqual(sensor.state(62)["celsius"], 26.0)
+            self.assertFalse(sensor.state(62)["fault"])
+            self.assertEqual(sensor.minutes[0], (0, 27.0))
 
 
 class Dock(unittest.TestCase):
@@ -83,8 +95,9 @@ class Dock(unittest.TestCase):
 
     def test_the_monitor_is_asked_and_nothing_is_heard_twice(self):
         class Monitor(BaseHTTPRequestHandler):
-            pages = [{"points": [[100, 26.1], [160, 26.2]]}, {},
-                     {"box": [[160, 26.2], [165, 26.3]], "other": [[90, 20], [165, 21.5]]}]
+            pages = [{"box": [[100, 26.1], [160, 26.2]], "other": []}, {},
+                     {"box": [[160, 26.2], [165, 26.3]], "other": [[90, 20], [165, 21.5]],
+                      "boxInfo": {"fault": False}, "otherInfo": {"fault": True}}]
 
             def do_GET(self):
                 self.send_response(200)
@@ -106,27 +119,28 @@ class Dock(unittest.TestCase):
 
         with mock.patch.object(pb.time, "sleep", sleep), self.assertRaises(Enough):
             pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got),
-                            {pb.BASE: 100, pb.SECOND: 100})
+                            {pb.BOX: 100, pb.ROOM: 100})
         server.shutdown()
         server.server_close()
-        self.assertEqual(heard, [(pb.BASE, 26.2, 160), (pb.BASE, 26.3, 165), (pb.SECOND, 21.5, 165)])
+        self.assertEqual(heard.pop()[:2], (pb.ROOM, None))
+        self.assertEqual(heard, [(pb.BOX, 26.2, 160), (pb.BOX, 26.3, 165), (pb.ROOM, 21.5, 165)])
 
     def test_a_real_terminal_is_read_until_it_goes(self):
         ours, theirs = os.openpty()
         fd = pb.open_port(os.ttyname(theirs))
         os.close(theirs)
-        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_SECOND))
+        os.write(ours, bytes.fromhex(CAUGHT[0][0] + BY_RADIO_27))
         heard = []
 
-        def hear(whose, celsius):
-            heard.append((whose, round(celsius, 2)))
+        def hear(by_radio, celsius):
+            heard.append((by_radio, round(celsius, 2)))
             if len(heard) == 2:
                 os.close(ours)
 
         with self.assertRaises(OSError):
             pb.listen(fd, hear)
         os.close(fd)
-        self.assertEqual(heard, [(pb.BASE, 26.59), (pb.SECOND, 27.0)])
+        self.assertEqual(heard, [(False, 26.59), (True, 27.0)])
 
 
 class Kept(unittest.TestCase):
@@ -137,7 +151,7 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "readings.csv")
             box = pb.Sensor(path, now=t)
-            self.assertEqual(box.state(t), {"celsius": None, "readAt": None, "minutes": []})
+            self.assertEqual(box.state(t), {"celsius": None, "fault": False, "readAt": None, "minutes": []})
             for i in range(150):
                 box.add(27.0 if i % 10 else 80.0, t + i)  # a spike now and then
             s = box.state(t + 150)
@@ -163,10 +177,11 @@ class Kept(unittest.TestCase):
 
 class Served(unittest.TestCase):
     def test_the_app_is_answered(self):
-        now, box = time.time(), pb.Box(main=pb.SECOND)
-        box.add(pb.SECOND, 26.4, now)
+        now, box = time.time(), pb.Box()
+        box.add(pb.ROOM, 21, now)
+        self.assertIsNone(box.celsius(now))
+        box.add(pb.BOX, 26.4, now)
         self.assertEqual(box.celsius(now), 26.4)
-        self.assertIsNone(pb.Box().celsius(now))
         server = pb.make_server(box, "127.0.0.1", 0)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = "http://127.0.0.1:%d" % server.server_address[1]
@@ -175,9 +190,9 @@ class Served(unittest.TestCase):
                 got = json.loads(r.read())
             self.assertEqual((got["low"], got["high"]), (25, 29))
             main, other = got["sensors"]
-            self.assertEqual((main["id"], main["celsius"]), ("second", 26.4))
+            self.assertEqual((main["id"], main["celsius"]), ("box", 26.4))
             self.assertAlmostEqual(main["readAt"], now, delta=1)
-            self.assertEqual(other, {"id": "base", "celsius": None, "readAt": None, "minutes": []})
+            self.assertEqual((other["id"], other["celsius"], other["fault"]), ("room", 21, False))
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(url + "/", timeout=5)
             self.assertEqual(e.exception.code, 404)

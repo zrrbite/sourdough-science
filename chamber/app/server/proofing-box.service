@@ -1,5 +1,5 @@
 # The proofing box's temperature, for the iPhone app: reads the Shimmer in its
-# USB dock, which hears the second one too, and serves it on port 8081. Anyone on the home Wi-Fi can read it.
+# USB dock, which hears the one in the box, and serves it on port 8081. Anyone on the home Wi-Fi can read it.
 # Only once the dock is plugged in here and no longer into the Mac: the app
 # shows whichever of the two it finds first.
 #

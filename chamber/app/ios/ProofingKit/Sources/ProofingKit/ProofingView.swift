@@ -6,8 +6,8 @@ enum Look {
     static let paper = Color(red: 0.07, green: 0.06, blue: 0.05)
     static let card = Color(red: 0.15, green: 0.13, blue: 0.11)
     // The two lines, told apart by colour-blind eyes too.
-    static let second = Color(red: 0.79, green: 0.51, blue: 0.22)
-    static let base = Color(red: 0.36, green: 0.56, blue: 0.82)
+    static let box = Color(red: 0.79, green: 0.51, blue: 0.22)
+    static let room = Color(red: 0.36, green: 0.56, blue: 0.82)
     static let warm = Color(red: 0.95, green: 0.36, blue: 0.30)
     static let unsure = Color(red: 0.97, green: 0.80, blue: 0.30)
     static let right = Color(red: 0.42, green: 0.82, blue: 0.45)
@@ -18,8 +18,8 @@ enum Look {
 }
 
 extension ProofingReading.Place {
-    var name: String { self == .second ? "Second Shimmer" : "Base station" }
-    var colour: Color { self == .second ? Look.second : Look.base }
+    var name: String { self == .box ? "Box" : "Room" }
+    var colour: Color { self == .box ? Look.box : Look.room }
 }
 
 /// The app's one screen: the main temperature large, whether that is right,
@@ -110,6 +110,7 @@ public struct ProofingView: View {
 
     private func silence(_ sensor: ProofingReading.Sensor) -> String {
         guard box.isFound else { return "Not in reach" }
+        if sensor.isFaulty { return "Sensor fault" }
         return sensor.readAt.map { "Nothing since \(clock($0))" } ?? "No reading yet"
     }
 

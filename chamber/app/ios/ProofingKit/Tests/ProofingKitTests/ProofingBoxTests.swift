@@ -10,17 +10,17 @@ private let now = Date(timeIntervalSince1970: 1_798_200_000)
 private typealias Minutes = [(ago: Int, celsius: Double)]
 
 /// As ../server/proofing_box.py's /temperature.json has it, from a machine
-/// whose clock is a minute ahead: the base station's, and the second one's if any.
+/// whose clock is a minute ahead: the box's, and the room's if any.
 private func reading(_ celsius: String, readAgo: Double = 1, minutes: Minutes = [],
-                     second: String = "null", secondMinutes: Minutes = []) throws -> ProofingReading {
+                     room: String = "null", roomMinutes: Minutes = []) throws -> ProofingReading {
     let there = now.timeIntervalSince1970 + 60
     func sensor(_ id: String, _ celsius: String, _ readAt: String, _ minutes: Minutes) -> String {
         let list = minutes.map { "[\(Int(there) - $0.ago * 60), \($0.celsius)]" }.joined(separator: ", ")
         return #"{"id": "\#(id)", "celsius": \#(celsius), "readAt": \#(readAt), "minutes": [\#(list)]}"#
     }
-    let base = sensor("base", celsius, "\(there - readAgo)", minutes)
-    let other = sensor("second", second, second == "null" ? "null" : "\(there - 3)", secondMinutes)
-    let json = #"{"now": \#(there), "low": 25.0, "high": 29.0, "sensors": [\#(base), \#(other)]}"#
+    let box = sensor("box", celsius, "\(there - readAgo)", minutes)
+    let other = sensor("room", room, room == "null" ? "null" : "\(there - 3)", roomMinutes)
+    let json = #"{"now": \#(there), "low": 25.0, "high": 29.0, "sensors": [\#(box), \#(other)]}"#
     let decoder = JSONDecoder()
     decoder.userInfo[ProofingReading.clock] = now
     return try decoder.decode(ProofingReading.self, from: Data(json.utf8))
@@ -38,21 +38,27 @@ private func reading(_ celsius: String, readAgo: Double = 1, minutes: Minutes = 
 }
 
 @Test func bothAreRead() throws {
-    let r = try reading("27.24", minutes: [(12, 24), (11, 25.5), (5, 27), (4, 27.1)], second: "22.5")
-    #expect(r.main.id == .base && r.main.celsius == 27.24 && r.state == .right && r.range == 25...29)
+    let r = try reading("27.24", minutes: [(12, 24), (11, 25.5), (5, 27), (4, 27.1)], room: "22.5")
+    #expect(r.main.id == .box && r.main.celsius == 27.24 && r.state == .right && r.range == 25...29)
     #expect(r.main.readAt == now.addingTimeInterval(-1)) // by its age, not the other clock
     #expect(r.main.points.map(\.run) == [0, 0, 1, 1] && r.main.points.last?.at == now.addingTimeInterval(-240))
-    #expect(r.others.map(\.id) == [.second] && r.others.first?.celsius == 22.5) // and the state is the main one's
+    #expect(r.others.map(\.id) == [.room] && r.others.first?.celsius == 22.5) // and the state is the main one's
     #expect(try reading("24.9").state == .cold && reading("29.1").state == .warm)
     let silent = try reading("null", readAgo: 600)
     #expect(silent.main.celsius == nil && silent.state == nil && silent.main.readAt == now.addingTimeInterval(-600))
-    #expect(silent.others.first?.readAt == nil)
+    #expect(silent.others.first?.readAt == nil && !silent.main.isFaulty)
 }
 
 @Test func theHoursShownEndTogether() throws {
-    let r = try reading("27", minutes: [(90, 24), (70, 25), (30, 26), (10, 27)], second: "27", secondMinutes: [(80, 20), (65, 21), (40, 22)])
+    let r = try reading("27", minutes: [(90, 24), (70, 25), (30, 26), (10, 27)], room: "27", roomMinutes: [(80, 20), (65, 21), (40, 22)])
     #expect(r.lines(hours: 1).map { $0.points.map(\.celsius) } == [[25, 26, 27], [21, 22]])
     #expect(try reading("null").lines(hours: 1).isEmpty)
+}
+
+@Test func aFaultIsNoTemperature() throws {
+    let json = #"{"now": 5, "low": 25, "high": 29, "sensors": [{"id": "box", "celsius": null, "fault": true, "readAt": 2, "minutes": []}]}"#
+    let r = try JSONDecoder().decode(ProofingReading.self, from: Data(json.utf8))
+    #expect(r.main.isFaulty && r.state == nil)
 }
 
 @Test func anUnknownSensorIsPassedOver() throws {
@@ -60,7 +66,7 @@ private func reading(_ celsius: String, readAgo: Double = 1, minutes: Minutes = 
         let all = ids.map { #"{"id": "\#($0)", "celsius": 20, "readAt": 4, "minutes": []}"# }.joined(separator: ", ")
         return try JSONDecoder().decode(ProofingReading.self, from: Data(#"{"now": 5, "low": 25, "high": 29, "sensors": [\#(all)]}"#.utf8))
     }
-    #expect(try read("oven", "second").main.id == .second)
+    #expect(try read("oven", "room").main.id == .room)
     #expect(throws: (any Error).self) { try read("oven") }
 }
 
@@ -103,7 +109,7 @@ private func reading(_ celsius: String, readAgo: Double = 1, minutes: Minutes = 
     }
     let boxes = try await [
         box(nil), box(reading("27.2", minutes: warming)),
-        box(reading("24.1", minutes: cooling, second: "27.2", secondMinutes: warming)),
+        box(reading("24.1", minutes: cooling, room: "21.3", roomMinutes: warming.map { ($0.ago, $0.celsius - 6) })),
         box(reading("null", readAgo: 900, minutes: cooling.filter { !(100...130).contains($0.ago) && $0.ago > 15 })),
     ]
     let sheet = HStack(alignment: .top, spacing: 20) {
