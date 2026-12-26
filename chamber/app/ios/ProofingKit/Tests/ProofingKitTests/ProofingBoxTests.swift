@@ -65,11 +65,14 @@ private func reading(_ celsius: String, readAgo: Double = 1, minutes: [(ago: Int
 @MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["PICTURES"] != nil)) func drawTheScreen() async throws {
     let folder = URL(filePath: ProcessInfo.processInfo.environment["PICTURES"]!)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let warming = (1...180).reversed().map {
-        (ago: $0, celsius: 27.1 - 6 * exp(-Double(180 - $0) / 25) + 0.4 * sin(Double($0) / 17))
+    // Typed and in steps: in one expression the compiler gives up on them.
+    let warming = (1...180).reversed().map { (ago: Int) -> (ago: Int, celsius: Double) in
+        let start: Double = 6 * exp(-Double(180 - ago) / 25)
+        return (ago, 27.1 - start + 0.4 * sin(Double(ago) / 17))
     }
-    let cooling = (1...170).reversed().map {
-        (ago: $0, celsius: $0 > 60 ? 27.0 + 0.3 * sin(Double($0) / 20) : 27 - Double(60 - $0) / 20)
+    let cooling = (1...170).reversed().map { (ago: Int) -> (ago: Int, celsius: Double) in
+        if ago > 60 { return (ago, 27 + 0.3 * sin(Double(ago) / 20)) }
+        return (ago, 27 - Double(60 - ago) / 20)
     }
     func box(_ reading: ProofingReading?) async throws -> ProofingBox {
         let link = try FakeBox(reading ?? ProofingKitTests.reading("null"))
