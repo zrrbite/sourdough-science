@@ -8,3 +8,8 @@ chamber/stage0/runs/
 # The global gitignore drops PDFs; these are built outputs the README links to.
 !slides/*.pdf
 !notes/*.pdf
+
+.build/
+.swiftpm/
+xcuserdata/
+chamber/app/ios/Team.xcconfig

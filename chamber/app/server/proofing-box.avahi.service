@@ -1,0 +1,12 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Tells the home network where the proofing box's temperature is, for the
+     iPhone app. Goes in /etc/avahi/services/proofing-box.service; no restart
+     needed. -->
+<service-group>
+  <name>Proofing box</name>
+  <service>
+    <type>_proofing-box._tcp</type>
+    <port>8081</port>
+  </service>
+</service-group>

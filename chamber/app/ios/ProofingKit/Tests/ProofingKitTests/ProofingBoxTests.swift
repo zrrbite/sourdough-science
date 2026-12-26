@@ -1,0 +1,98 @@
+import AppKit
+import Foundation
+import SwiftUI
+import Testing
+
+@testable import ProofingKit
+
+private let now = Date(timeIntervalSince1970: 1_798_200_000)
+
+/// As ../server/proofing_box.py's /temperature.json has it, from a machine whose
+/// clock is a minute ahead.
+private func reading(_ celsius: String, readAgo: Double = 1, minutes: [(ago: Int, celsius: Double)] = []) throws -> ProofingReading {
+    let there = now.timeIntervalSince1970 + 60
+    let list = minutes.map { "[\(Int(there) - $0.ago * 60), \($0.celsius)]" }.joined(separator: ", ")
+    let json = """
+        {"now": \(there), "celsius": \(celsius), "readAt": \(there - readAgo), "low": 25.0, "high": 29.0, "minutes": [\(list)]}
+        """
+    let decoder = JSONDecoder()
+    decoder.userInfo[ProofingReading.clock] = now
+    return try decoder.decode(ProofingReading.self, from: Data(json.utf8))
+}
+
+@MainActor private final class FakeBox: ProofingLink {
+    struct Away: Error {}
+    var isAway = false
+    var now: ProofingReading
+    init(_ now: ProofingReading) { self.now = now }
+    func reading() async throws -> ProofingReading {
+        if isAway { throw Away() }
+        return now
+    }
+}
+
+@Test func theBoxIsRead() throws {
+    let r = try reading("27.24", minutes: [(12, 24), (11, 25.5), (5, 27), (4, 27.1)])
+    #expect(r.celsius == 27.24 && r.state == .right && r.range == 25...29)
+    #expect(r.readAt == now.addingTimeInterval(-1)) // by its age, not the other clock
+    #expect(r.points.map(\.run) == [0, 0, 1, 1] && r.points.last?.at == now.addingTimeInterval(-240))
+    #expect(try reading("27", minutes: [(90, 24), (70, 25), (30, 26), (10, 27)]).points(hours: 1).map(\.celsius) == [25, 26, 27])
+    #expect(try reading("24.9").state == .cold && reading("29.1").state == .warm)
+    let silent = try reading("null", readAgo: 600)
+    #expect(silent.celsius == nil && silent.state == nil && silent.readAt == now.addingTimeInterval(-600))
+    let fresh = #"{"now": 5, "celsius": null, "readAt": null, "low": 25, "high": 29, "minutes": []}"#
+    #expect(try JSONDecoder().decode(ProofingReading.self, from: Data(fresh.utf8)).readAt == nil)
+}
+
+@MainActor @Test func aShortGapIsNotToldAndALongOneIs() async throws {
+    let link = FakeBox(try reading("27"))
+    let box = ProofingBox(link: link)
+    await box.refresh(now: now)
+    #expect(box.isFound && box.reading?.celsius == 27)
+    link.isAway = true
+    await box.refresh(now: now.addingTimeInterval(10))
+    #expect(box.isFound)
+    await box.refresh(now: now.addingTimeInterval(20))
+    #expect(!box.isFound && box.reading != nil) // its graph stays
+    link.isAway = false
+    await box.refresh(now: now.addingTimeInterval(25))
+    #expect(box.isFound)
+}
+
+/// The screen as a picture, to look at without a phone:
+///
+///     PICTURES=/tmp/proofing chamber/app/ios/check.sh --filter drawTheScreen
+@MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["PICTURES"] != nil)) func drawTheScreen() async throws {
+    let folder = URL(filePath: ProcessInfo.processInfo.environment["PICTURES"]!)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let warming = (1...180).reversed().map {
+        (ago: $0, celsius: 27.1 - 6 * exp(-Double(180 - $0) / 25) + 0.4 * sin(Double($0) / 17))
+    }
+    let cooling = (1...170).reversed().map {
+        (ago: $0, celsius: $0 > 60 ? 27.0 + 0.3 * sin(Double($0) / 20) : 27 - Double(60 - $0) / 20)
+    }
+    func box(_ reading: ProofingReading?) async throws -> ProofingBox {
+        let link = try FakeBox(reading ?? ProofingKitTests.reading("null"))
+        link.isAway = reading == nil
+        let box = ProofingBox(link: link)
+        await box.refresh()
+        return box
+    }
+    let boxes = try await [
+        box(nil), box(reading("27.2", minutes: warming)), box(reading("24.1", minutes: cooling)),
+        box(reading("null", readAgo: 900, minutes: cooling.filter { !(100...130).contains($0.ago) && $0.ago > 15 })),
+    ]
+    let sheet = HStack(alignment: .top, spacing: 20) {
+        ForEach(0..<boxes.count, id: \.self) {
+            ProofingView(box: boxes[$0]).frame(width: 375, height: 700)
+                .clipShape(RoundedRectangle(cornerRadius: 30))
+        }
+    }
+    .padding(20)
+    .background(Color(white: 0.25))
+    let renderer = ImageRenderer(content: sheet.environment(\.colorScheme, .dark))
+    renderer.scale = 2
+    let image = try #require(renderer.cgImage)
+    let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+    try png.write(to: folder.appending(path: "proofing.png"))
+}

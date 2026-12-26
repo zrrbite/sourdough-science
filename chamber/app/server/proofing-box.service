@@ -1,0 +1,28 @@
+# The proofing box's temperature, for the iPhone app: reads the Shimmer in its
+# USB dock and serves it on port 8081. Anyone on the home Wi-Fi can read it.
+# Only once the dock is plugged in here and no longer into the Mac: the app
+# shows whichever of the two it finds first.
+#
+# Install (the repo at ~/sourdough-science):
+#   cd ~/sourdough-science/chamber/app/server
+#   sudo cp proofing-box.service /etc/systemd/system/
+#   sudo cp proofing-box.avahi.service /etc/avahi/services/proofing-box.service
+#   echo 'PROOFING_OPTIONS=--ntfy <topic>' | sudo tee /etc/default/proofing-box   # if the phone is to be told
+#   sudo systemctl daemon-reload && sudo systemctl enable --now proofing-box
+
+[Unit]
+Description=The proofing box's temperature, for a phone
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+# The dock's serial ports belong to this group.
+SupplementaryGroups=dialout
+EnvironmentFile=-/etc/default/proofing-box
+ExecStart=/usr/bin/python3 /home/pi/sourdough-science/chamber/app/server/proofing_box.py $PROOFING_OPTIONS
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
