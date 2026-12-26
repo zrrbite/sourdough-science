@@ -108,6 +108,8 @@ public struct ProofingView: View {
             points.min { abs($0.at.timeIntervalSince(at)) < abs($1.at.timeIntervalSince(at)) }
         }
         let all = points.map(\.celsius) + [range.lowerBound - 1, range.upperBound + 1]
+        // A time is written from its place rightwards: past here it would be cut off.
+        let lastLabel = points[0].at.addingTimeInterval(0.82 * points[points.count - 1].at.timeIntervalSince(points[0].at))
         return VStack(alignment: .leading, spacing: 8) {
             Text(shown.map { "\(degrees($0.celsius)) at \(clock($0.at))" } ?? "Touch the graph for a time")
                 .font(.subheadline.monospacedDigit())
@@ -139,7 +141,7 @@ public struct ProofingView: View {
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { mark in
                     AxisValueLabel {
-                        if let at = mark.as(Date.self) { Text(clock(at)).foregroundStyle(Look.dim) }
+                        if let at = mark.as(Date.self), at <= lastLabel { Text(clock(at)).foregroundStyle(Look.dim) }
                     }
                 }
             }
