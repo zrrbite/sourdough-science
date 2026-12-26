@@ -17,7 +17,11 @@ import proofing_box as pb  # noqa: E402
 CAUGHT = [("7e4500ffff000006005601d095980b97d5d07e", 26.59),
           ("7e4500ffff000006005601d1959a0b95a6347e", 26.60),
           ("7e4500ffff000006005601d2959b0b9465fd7e", 26.60)]
+# The older program's, with no temperature in it.
 CAUGHT_BY_RADIO = "7e4500ffff0000130057000154d300ae06ffffff00000000ca240000008a397e"
+
+# Made up, as the box's program is to send it: 27.0, at -60 dBm.
+FROM_THE_BOX = "7e4500ffff00000a0057000156f1002a96640b9575f97e"
 
 
 def framed(body):
@@ -30,8 +34,16 @@ ODD = bytes([0x45, 0, 0xFF, 0xFF, 0, 1, 2, 0, 7, 0x7E, 0x7D])
 
 
 class Wire(unittest.TestCase):
-    def test_the_real_ones_readings(self):
-        got = [pb.temperature(pb.message(f)) for f in
+    def test_the_box_is_heard_by_radio_and_nobody_else(self):
+        everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + FROM_THE_BOX
+        said = [pb.message(f) for f in pb.Frames().feed(bytes.fromhex(everything))]
+        self.assertEqual([pb.temperature(m) for m in said], [None] * 4 + [27.0])
+        kind, sender, payload = said[-1]
+        for other in (b"\x00\x02" + payload[2:], payload[:-1], payload[:3], b""):
+            self.assertIsNone(pb.temperature((kind, sender, other)))
+
+    def test_the_docked_ones_own_readings(self):
+        got = [pb.temperature(pb.message(f), docked=True) for f in
                pb.Frames().feed(bytes.fromhex("".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO))]
         self.assertEqual([c and round(c, 2) for c in got], [c for _, c in CAUGHT] + [None])
 
@@ -61,7 +73,7 @@ class Wire(unittest.TestCase):
 
     def test_a_loose_wire_is_no_temperature(self):
         for centimv in (0, 65535):
-            self.assertIsNone(pb.temperature((pb.OWN_SENSOR, 0, struct.pack(">HHH", 1, centimv, 2967))))
+            self.assertIsNone(pb.temperature((pb.TEMPERATURE, 0, struct.pack(">HHH", 1, centimv, 2967)), docked=True))
 
 
 class Dock(unittest.TestCase):
@@ -75,7 +87,7 @@ class Dock(unittest.TestCase):
         ours, theirs = os.openpty()
         fd = pb.open_port(os.ttyname(theirs))
         os.close(theirs)
-        os.write(ours, bytes.fromhex(CAUGHT[0][0] + CAUGHT[1][0]))
+        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_BOX + FROM_THE_BOX))
         heard = []
 
         def hear(celsius):
@@ -86,7 +98,7 @@ class Dock(unittest.TestCase):
         with self.assertRaises(OSError):
             pb.listen(fd, hear)
         os.close(fd)
-        self.assertEqual(heard, [26.59, 26.60])
+        self.assertEqual(heard, [27.0, 27.0])
 
 
 class Kept(unittest.TestCase):

@@ -3,7 +3,7 @@
 An app with one screen: the temperature in the proofing box, whether it is
 right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
-    sensor in the box → Shimmer in its USB dock → Mac or Pi → Wi-Fi → iPhone
+    Shimmer in the box → radio → Shimmer in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
 <img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours">
 
@@ -15,13 +15,19 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 | [`server/proofing_box.py`](server/proofing_box.py) | reads the dock and serves the temperature. Standard library only |
 | [`ios/`](ios/) | the app |
 
+The Shimmer in the box sends its temperature every four seconds or so; a third
+of them may be lost on the way. After a minute with none, the app says since when
+it has been silent. **That has not been tried with the real one yet**: its
+program is built but not loaded, and the test packet is made up.
+
 **The sensor has not been checked against another thermometer.** Until it has,
 the number may be off by a degree or more.
 
 ## Trying it on the Mac
 
     chamber/app/server/proofing_box.py --demo     # made-up readings, no dock
-    chamber/app/server/proofing_box.py            # the real ones
+    chamber/app/server/proofing_box.py            # the real ones, from the box
+    chamber/app/server/proofing_box.py --docked   # the docked Shimmer's own sensor
 
 Only one program can read the dock at a time: stop any other (`monitor.py`)
 first. The Mac has to stay awake, and may ask whether Python can accept
