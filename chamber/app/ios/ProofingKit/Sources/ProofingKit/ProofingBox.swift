@@ -1,9 +1,8 @@
 import Foundation
 
-/// The temperatures, as ../server/proofing_box.py tells them.
+/// The temperature in the box, as ../server/proofing_box.py tells it. It tells
+/// of a second sensor too, which isn't shown.
 public struct ProofingReading: Decodable, Equatable, Sendable {
-    /// The one in the box, or not. Which Shimmer that is can change: its name says.
-    public enum Place: String, Sendable { case box, other }
     public enum State: Sendable { case cold, right, warm }
 
     public struct Point: Equatable, Identifiable, Sendable {
@@ -14,57 +13,33 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         public var id: Date { at }
     }
 
-    public struct Sensor: Equatable, Identifiable, Sendable {
-        public let id: Place
-        public let name: String
-        /// nil when it hasn't been heard for a while.
-        public let celsius: Double?
-        /// It says what can't be: a wire is off, or it is broken.
-        public let isFaulty: Bool
-        /// When it last said a temperature; nil: never.
-        public let readAt: Date?
-        /// When it last said anything, a fault too; nil: never.
-        public let seenAt: Date?
-        /// A mean a minute, oldest first, up to half a day of them.
-        public let points: [Point]
-    }
-
-    /// A sensor's line in the graph.
-    struct Line: Identifiable {
-        let id: Place
-        let name: String
-        let points: [Point]
-    }
-
-    /// Where the main one should be.
+    /// nil when it hasn't been heard for a while.
+    public let celsius: Double?
+    /// It says what can't be: a wire is off, or it is broken.
+    public let isFaulty: Bool
+    /// When it last said anything, a fault too; nil: never.
+    public let seenAt: Date?
+    /// A mean a minute, oldest first, up to half a day of them.
+    public let points: [Point]
+    /// Where it should be.
     public let range: ClosedRange<Double>
-    /// The one that should be in the range.
-    public let main: Sensor
-    public let others: [Sensor]
-
-    public var sensors: [Sensor] { [main] + others }
 
     public var state: State? {
-        main.celsius.map { $0 < range.lowerBound ? .cold : $0 > range.upperBound ? .warm : .right }
+        celsius.map { $0 < range.lowerBound ? .cold : $0 > range.upperBound ? .warm : .right }
     }
 
-    /// Each one's last so many hours, up to the newest of any.
-    func lines(hours: Int) -> [Line] {
-        guard let last = sensors.compactMap(\.points.last?.at).max() else { return [] }
-        return sensors.map { sensor in
-            Line(id: sensor.id, name: sensor.name,
-                 points: sensor.points.filter { last.timeIntervalSince($0.at) <= Double(hours) * 3600 })
-        }
+    /// The last so many hours, up to the newest.
+    func points(hours: Int) -> [Point] {
+        guard let last = points.last?.at else { return [] }
+        return points.filter { last.timeIntervalSince($0.at) <= Double(hours) * 3600 }
     }
 
     private enum Key: String, CodingKey { case now, low, high, sensors }
 
     private struct Told: Decodable {
         let id: String
-        let name: String
         let celsius: Double?
         let fault: Bool?
-        let readAt: Double?
         let seenAt: Double?
         let minutes: [[Double]]
     }
@@ -80,25 +55,20 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         func date(_ s: Double) -> Date { here.addingTimeInterval(s - there) }
         let low = try c.decode(Double.self, forKey: .low)
         range = try low...max(low, c.decode(Double.self, forKey: .high))
-        let all = try c.decode([Told].self, forKey: .sensors).compactMap { told in
-            Place(rawValue: told.id).map { place in
-                var (run, last) = (0, -Double.infinity)
-                var points: [Point] = []
-                for minute in told.minutes where minute.count == 2 {
-                    if minute[0] - last > 180, !points.isEmpty { run += 1 }
-                    last = minute[0]
-                    points.append(Point(at: date(last), celsius: minute[1], run: run))
-                }
-                return Sensor(id: place, name: told.name, celsius: told.celsius, isFaulty: told.fault ?? false,
-                              readAt: told.readAt.map(date), seenAt: (told.seenAt ?? told.readAt).map(date),
-                              points: points)
-            }
+        guard let told = try c.decode([Told].self, forKey: .sensors).first(where: { $0.id == "box" }) else {
+            throw DecodingError.dataCorruptedError(forKey: .sensors, in: c, debugDescription: "nothing from the box")
         }
-        guard let first = all.first else {
-            throw DecodingError.dataCorruptedError(forKey: .sensors, in: c, debugDescription: "no sensor known here")
+        celsius = told.celsius
+        isFaulty = told.fault ?? false
+        seenAt = told.seenAt.map(date)
+        var (run, last) = (0, -Double.infinity)
+        var points: [Point] = []
+        for minute in told.minutes where minute.count == 2 {
+            if minute[0] - last > 180, !points.isEmpty { run += 1 }
+            last = minute[0]
+            points.append(Point(at: date(last), celsius: minute[1], run: run))
         }
-        main = first
-        others = Array(all.dropFirst())
+        self.points = points
     }
 }
 

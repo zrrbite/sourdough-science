@@ -1,11 +1,11 @@
 # Proofing — the box's temperature on an iPhone
 
-An app with one screen: the temperature in the box and at a second sensor, whether the box is
+An app with one screen: the temperature in the box, whether the box is
 right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
     covered Shimmer → radio → base station in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
-<img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours. An earlier version, with one sensor">
+<img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours. An earlier version">
 
 An iPhone can't read the dock itself, so a small server does, on whichever
 machine the dock is plugged into. The app finds it on the home Wi-Fi.
@@ -15,17 +15,15 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 | [`server/proofing_box.py`](server/proofing_box.py) | reads the dock and serves the temperature. Standard library only |
 | [`ios/`](ios/) | the app |
 
-Two temperatures are shown. **Box** is the one that matters: it is shown large, judged
-against the range, and told about. The other one is shown under it. One comes by radio
-from the covered Shimmer, every four seconds or so (a third of them may be lost on the
-way); the other is the base station's own, from the Shimmer in the dock. Either can be the
-one in the box, and the app says which it is. The server can't tell where they are: it
-goes by `monitor.py`, or, when it reads the dock itself, by `--docked box` if the base
-station is the one in the box.
+The app shows one temperature: the one in the box, large, judged against the range, and
+with when it was last seen, to the second. After a minute with nothing it says "Silent"
+instead. What can't be, such as 81 °C, is shown as a fault: a wire may be off.
 
-Under each temperature is when that Shimmer was last seen, to the second. After a minute
-with nothing from it, its temperature gives way to "Silent". One that
-says what can't be, such as 81 °C, is shown as a fault: a wire may be off.
+The server reads both Shimmers, and serves both: the covered one, which comes by radio
+every four seconds or so (a third of them may be lost on the way), and the base station's
+own, from the Shimmer in the dock. Either can be the one in the box, and the server can't
+tell which: it goes by `monitor.py`, or, when it reads the dock itself, by `--docked box`
+if the base station is the one in the box.
 
 **The sensors have not been checked against another thermometer.** Until they have,
 the numbers may be off by a degree or more.
