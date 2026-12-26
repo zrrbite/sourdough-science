@@ -228,9 +228,11 @@ def read_monitor(url, heard, since, placed):
                     if at > since[whose]:
                         since[whose] = at
                         heard(whose, celsius, at)
-                # It leaves out what can't be, and says that it did.
-                if (page.get(key + "Info") or {}).get("fault"):
-                    heard(whose, None, time.time())
+                # It leaves out what can't be, and says that it did, also long
+                # after the last it heard: that time says if it is still so.
+                info = page.get(key + "Info") or {}
+                if info.get("fault") and info.get("heard"):
+                    heard(whose, None, info["heard"])
             hours = 0.1
         except (OSError, ValueError, KeyError, TypeError) as e:
             if str(e) != said:
