@@ -5,6 +5,8 @@ right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
     sensor in the box → Shimmer in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
+<img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours">
+
 An iPhone can't read the dock itself, so a small server does, on whichever
 machine the dock is plugged into. The app finds it on the home Wi-Fi.
 
