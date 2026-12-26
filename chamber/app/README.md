@@ -34,8 +34,8 @@ the number may be off by a degree or more.
     chamber/app/server/proofing_box.py            # the real ones
     chamber/app/server/proofing_box.py --main second # the second one is the main one
 
-Only one program can read the dock at a time. While `monitor.py` has it, get the base
-station's temperature from that instead, with `--monitor http://localhost:8790`. The Mac has to stay awake, and may ask whether Python can accept
+Only one program can read the dock at a time. While `monitor.py` has it, get the
+temperatures from that instead, with `--monitor http://localhost:8790`. The Mac has to stay awake, and may ask whether Python can accept
 connections: it has to, for the phone to get in. Stop it when the dock moves to
 the Pi, since the app shows whichever of the two it finds first.
 

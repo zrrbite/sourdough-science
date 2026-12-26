@@ -209,20 +209,30 @@ def read_dock(port, heard):
         time.sleep(3)
 
 
-def read_monitor(url, heard, since=0):
-    """The base station's temperature from monitor.py's page, which has the
-    dock to itself while it runs. What it has kept comes first."""
+# A monitor's name for each one's readings: the older one's, which has only
+# the base station, and the one's with both.
+MONITORS = {"points": BASE, "box": BASE, "other": SECOND}
+
+
+def read_monitor(url, heard, since):
+    """The temperatures from monitor.py's page, which has the dock to itself
+    while it runs. What it has kept comes first; since says from when, for
+    each sensor."""
     said, hours = None, KEEP_S / 3600
     while True:
         try:
             with urllib.request.urlopen("%s/data?hours=%g" % (url.rstrip("/"), hours), timeout=10) as r:
-                points = [(float(at), float(celsius)) for at, celsius in json.loads(r.read())["points"]]
-            for at, celsius in points:
-                if at > since:
-                    since = at
-                    heard(BASE, celsius, at)
+                page = json.loads(r.read())
+            lists = [(MONITORS[key], page[key]) for key in MONITORS if key in page]
+            if not lists:
+                raise ValueError("its page has no readings that are known here")
+            for whose, points in lists:
+                for at, celsius in points:
+                    if at > since[whose]:
+                        since[whose] = at
+                        heard(whose, celsius, at)
             hours = 0.1
-        except (OSError, ValueError, KeyError, TypeError) as e:
+        except (OSError, ValueError, TypeError) as e:
             if str(e) != said:
                 said = str(e)
                 print("no answer from the monitor: %s; trying again" % said, file=sys.stderr, flush=True)
@@ -430,7 +440,7 @@ def main():
     p.add_argument("--ntfy-server", default="https://ntfy.sh")
     p.add_argument("--main", choices=(BASE, SECOND), default=BASE,
                    help="the one that should be in the range: the base station's own (default), or the second's")
-    p.add_argument("--monitor", metavar="URL", help="ask monitor.py for the base station's, and leave the dock alone")
+    p.add_argument("--monitor", metavar="URL", help="ask monitor.py instead, and leave the dock alone")
     p.add_argument("--demo", action="store_true", help="made-up readings, and nothing is kept")
     a = p.parse_args()
     if a.ntfy is not None and not re.match(r"^[A-Za-z0-9_-]{1,64}$", a.ntfy):
@@ -460,8 +470,8 @@ def main():
                 box.add(whose, demo(whose, time.time()), time.time())
             time.sleep(1)
         if a.monitor:
-            kept = box.sensors[BASE].minutes
-            read_monitor(a.monitor, box.add, kept[-1][0] + 60 if kept else 0)
+            read_monitor(a.monitor, box.add, {whose: sensor.minutes[-1][0] + 60 if sensor.minutes else 0
+                                              for whose, sensor in box.sensors.items()})
         read_dock(a.port, lambda whose, celsius: box.add(whose, celsius, time.time()))
     except KeyboardInterrupt:
         pass

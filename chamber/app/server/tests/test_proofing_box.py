@@ -83,13 +83,13 @@ class Dock(unittest.TestCase):
 
     def test_the_monitor_is_asked_and_nothing_is_heard_twice(self):
         class Monitor(BaseHTTPRequestHandler):
-            points = [[100, 26.1], [160, 26.2]]
+            pages = [{"points": [[100, 26.1], [160, 26.2]]}, {},
+                     {"box": [[160, 26.2], [165, 26.3]], "other": [[90, 20], [165, 21.5]]}]
 
             def do_GET(self):
                 self.send_response(200)
                 self.end_headers()
-                self.wfile.write(json.dumps({"now": 170, "points": Monitor.points}).encode())
-                Monitor.points = Monitor.points + [[165, 26.3]]
+                self.wfile.write(json.dumps(dict(Monitor.pages.pop(0), now=170)).encode())
 
             def log_message(self, *args):
                 pass
@@ -101,14 +101,15 @@ class Dock(unittest.TestCase):
             pass
 
         def sleep(_):
-            if len(heard) > 1:
+            if not Monitor.pages:
                 raise Enough
 
         with mock.patch.object(pb.time, "sleep", sleep), self.assertRaises(Enough):
-            pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got), 100)
+            pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got),
+                            {pb.BASE: 100, pb.SECOND: 100})
         server.shutdown()
         server.server_close()
-        self.assertEqual(heard, [(pb.BASE, 26.2, 160), (pb.BASE, 26.3, 165)])
+        self.assertEqual(heard, [(pb.BASE, 26.2, 160), (pb.BASE, 26.3, 165), (pb.SECOND, 21.5, 165)])
 
     def test_a_real_terminal_is_read_until_it_goes(self):
         ours, theirs = os.openpty()
