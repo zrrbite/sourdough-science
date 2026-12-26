@@ -1,11 +1,11 @@
 # Proofing — the box's temperature on an iPhone
 
-An app with one screen: the temperature in the proofing box, whether it is
+An app with one screen: the temperature of two sensors, whether the main one is
 right for the dough (25 to 29 °C), and a graph of the last 1, 3 or 12 hours.
 
     Shimmer in the box → radio → Shimmer in its USB dock → Mac or Pi → Wi-Fi → iPhone
 
-<img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours">
+<img src="proofing.png" width="260" alt="The app with made-up readings: 27.6°, just right, and a graph of three hours, with a second sensor">
 
 An iPhone can't read the dock itself, so a small server does, on whichever
 machine the dock is plugged into. The app finds it on the home Wi-Fi.
@@ -14,6 +14,10 @@ machine the dock is plugged into. The app finds it on the home Wi-Fi.
 |---|---|
 | [`server/proofing_box.py`](server/proofing_box.py) | reads the dock and serves the temperature. Standard library only |
 | [`ios/`](ios/) | the app |
+
+The two sensors are the base station's own (the Shimmer in the dock) and the one
+on a Shimmer in the box. The base station's is the main one for now: it is shown large, judged
+against the range, and told about. `--main box` makes it the one in the box.
 
 The Shimmer in the box sends its temperature every four seconds or so; a third
 of them may be lost on the way. After a minute with none, the app says since when
@@ -26,8 +30,8 @@ the number may be off by a degree or more.
 ## Trying it on the Mac
 
     chamber/app/server/proofing_box.py --demo     # made-up readings, no dock
-    chamber/app/server/proofing_box.py            # the real ones, from the box
-    chamber/app/server/proofing_box.py --docked   # the docked Shimmer's own sensor
+    chamber/app/server/proofing_box.py            # the real ones
+    chamber/app/server/proofing_box.py --main box # the one in the box is the main one
 
 Only one program can read the dock at a time: stop any other (`monitor.py`)
 first. The Mac has to stay awake, and may ask whether Python can accept
@@ -58,7 +62,7 @@ it to the server:
 
     proofing_box.py --ntfy <topic>
 
-It says so once when a box that was right has been outside 25 to 29 °C
+It says so once when the main sensor has been right and then has been outside 25 to 29 °C
 (`--low`, `--high`) for five minutes. An empty box, or one still warming up, says
 nothing. A sensor or server that goes quiet isn't told either: the app shows
 that, the notifications don't. Anyone who knows the topic can read it.

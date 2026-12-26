@@ -34,18 +34,14 @@ ODD = bytes([0x45, 0, 0xFF, 0xFF, 0, 1, 2, 0, 7, 0x7E, 0x7D])
 
 
 class Wire(unittest.TestCase):
-    def test_the_box_is_heard_by_radio_and_nobody_else(self):
+    def test_both_are_heard_and_nobody_else(self):
         everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + FROM_THE_BOX
         said = [pb.message(f) for f in pb.Frames().feed(bytes.fromhex(everything))]
-        self.assertEqual([pb.temperature(m) for m in said], [None] * 4 + [27.0])
+        got = [t and (t[0], round(t[1], 2)) for t in map(pb.temperature, said)]
+        self.assertEqual(got, [(pb.BASE, c) for _, c in CAUGHT] + [None, (pb.BOX, 27.0)])
         kind, sender, payload = said[-1]
         for other in (b"\x00\x02" + payload[2:], payload[:-1], payload[:3], b""):
             self.assertIsNone(pb.temperature((kind, sender, other)))
-
-    def test_the_docked_ones_own_readings(self):
-        got = [pb.temperature(pb.message(f), docked=True) for f in
-               pb.Frames().feed(bytes.fromhex("".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO))]
-        self.assertEqual([c and round(c, 2) for c in got], [c for _, c in CAUGHT] + [None])
 
     def test_crc_is_the_one_in_the_books(self):
         self.assertEqual(pb.crc16(b"123456789"), 0x31C3)
@@ -73,7 +69,7 @@ class Wire(unittest.TestCase):
 
     def test_a_loose_wire_is_no_temperature(self):
         for centimv in (0, 65535):
-            self.assertIsNone(pb.temperature((pb.TEMPERATURE, 0, struct.pack(">HHH", 1, centimv, 2967)), docked=True))
+            self.assertIsNone(pb.temperature((pb.TEMPERATURE, 0, struct.pack(">HHH", 1, centimv, 2967))))
 
 
 class Dock(unittest.TestCase):
@@ -87,18 +83,18 @@ class Dock(unittest.TestCase):
         ours, theirs = os.openpty()
         fd = pb.open_port(os.ttyname(theirs))
         os.close(theirs)
-        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_BOX + FROM_THE_BOX))
+        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_BOX))
         heard = []
 
-        def hear(celsius):
-            heard.append(round(celsius, 2))
+        def hear(whose, celsius):
+            heard.append((whose, round(celsius, 2)))
             if len(heard) == 2:
                 os.close(ours)
 
         with self.assertRaises(OSError):
             pb.listen(fd, hear)
         os.close(fd)
-        self.assertEqual(heard, [27.0, 27.0])
+        self.assertEqual(heard, [(pb.BASE, 26.59), (pb.BOX, 27.0)])
 
 
 class Kept(unittest.TestCase):
@@ -108,9 +104,8 @@ class Kept(unittest.TestCase):
         t = self.T
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "readings.csv")
-            box = pb.Box(path, now=t)
-            self.assertEqual(box.state(t), {"now": t, "celsius": None, "readAt": None, "low": 25.0, "high": 29.0,
-                                            "minutes": []})
+            box = pb.Sensor(path, now=t)
+            self.assertEqual(box.state(t), {"celsius": None, "readAt": None, "minutes": []})
             for i in range(150):
                 box.add(27.0 if i % 10 else 80.0, t + i)  # a spike now and then
             s = box.state(t + 150)
@@ -119,8 +114,8 @@ class Kept(unittest.TestCase):
             self.assertIsNone(box.celsius(t + 149 + pb.STALE_S + 1))
             with open(path, "a") as f:
                 f.write("rubbish\n%d,nan\n" % t)
-            self.assertEqual(list(pb.Box(path, now=t + 200).minutes), s["minutes"])
-            self.assertFalse(pb.Box(path, now=t + pb.KEEP_S + 200).minutes)
+            self.assertEqual(list(pb.Sensor(path, now=t + 200).minutes), s["minutes"])
+            self.assertFalse(pb.Sensor(path, now=t + pb.KEEP_S + 200).minutes)
             with open(path) as f:
                 self.assertEqual(f.read(), "")
 
@@ -136,16 +131,21 @@ class Kept(unittest.TestCase):
 
 class Served(unittest.TestCase):
     def test_the_app_is_answered(self):
-        now, box = time.time(), pb.Box()
-        box.add(26.4, now)
+        now, box = time.time(), pb.Box(main=pb.BOX)
+        box.add(pb.BOX, 26.4, now)
+        self.assertEqual(box.celsius(now), 26.4)
+        self.assertIsNone(pb.Box().celsius(now))
         server = pb.make_server(box, "127.0.0.1", 0)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = "http://127.0.0.1:%d" % server.server_address[1]
         try:
             with urllib.request.urlopen(url + "/temperature.json", timeout=5) as r:
                 got = json.loads(r.read())
-            self.assertEqual(got["celsius"], 26.4)
-            self.assertAlmostEqual(got["readAt"], now, delta=1)
+            self.assertEqual((got["low"], got["high"]), (25, 29))
+            main, other = got["sensors"]
+            self.assertEqual((main["id"], main["celsius"]), ("box", 26.4))
+            self.assertAlmostEqual(main["readAt"], now, delta=1)
+            self.assertEqual(other, {"id": "base", "celsius": None, "readAt": None, "minutes": []})
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(url + "/", timeout=5)
             self.assertEqual(e.exception.code, 404)

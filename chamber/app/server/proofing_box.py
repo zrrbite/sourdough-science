@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """The temperature in the proofing box, for the iPhone app in ../ios.
 
-A Shimmer in the box sends the temperature by radio every four seconds or so,
-to another in its USB dock, which passes it on. This reads the dock, keeps half a day of it, a value a
-minute, and serves both to the app (GET /temperature.json) on the home Wi-Fi.
+There can be two of them: the base station, a Shimmer in its USB dock, has a
+sensor of its own, and passes on what another Shimmer, in the box, sends by
+radio every four seconds or so. This reads the dock, keeps half a day of it, a value a
+minute, and serves it to the app (GET /temperature.json) on the home Wi-Fi.
 It runs wherever the dock is plugged in: on a Mac to try it, on the Pi for
 good. The app finds it by the name it gives itself there, not by address.
 
     ./proofing_box.py                 # finds the dock
     ./proofing_box.py --port /dev/cu.usbserial-XXXX1
-    ./proofing_box.py --docked        # the docked one's own sensor, not the box
+    ./proofing_box.py --main box      # the one in the box is the one that counts
     ./proofing_box.py --demo          # no dock: a box warming up
 
 The dock has two serial ports. The first only programs the Shimmer, and
@@ -44,7 +45,7 @@ PORT = 8081
 SERVICE = "_proofing-box._tcp"  # what the app looks for
 LOW, HIGH = 25.0, 29.0  # around the 27 the dough wants
 SMOOTH_S = 30  # the reading shown is the middle one of this long: the sensor jitters
-STALE_S = 60  # it comes every 4 s, and one in three may be lost; older than this, there is none
+STALE_S = 60  # by radio it comes every 4 s, and one in three may be lost; older than this, there is none
 KEEP_S = 12 * 3600
 ALERT_AFTER_S = 5 * 60  # a lid lifted isn't an alarm
 
@@ -105,31 +106,30 @@ def message(frame):
     return (kind, sender, payload) if len(payload) == length else None
 
 
-TEMPERATURE = 0x56  # from the docked Shimmer: its own; by radio: the sender's
+TEMPERATURE = 0x56  # from the base station: its own; by radio: the sender's
 BY_RADIO = 0x57  # a packet it heard: who sent it, its type, how strong it was, and what it said
 IN_THE_BOX = 1  # the sender in the box
+BASE, BOX = "base", "box"  # whose a temperature is, as the app is told
 
 
-def temperature(said, docked=False):
-    """The box's temperature in a message, or the docked Shimmer's own; None
-    for any other. The sensor gives 0 to 1 V for -50 to 150 degrees; it is sent
+def temperature(said):
+    """Whose temperature a message has, and what it is; None for any other
+    message. The sensor gives 0 to 1 V for -50 to 150 degrees; it is sent
     in hundredths of a millivolt, after a count and before the supply's
     millivolts."""
     if said is None:
         return None
-    kind, _, payload = said
-    if not docked:
-        if kind != BY_RADIO or len(payload) < 4:
-            return None
+    whose, (kind, _, payload) = BASE, said
+    if kind == BY_RADIO and len(payload) >= 4:
         sender, kind = struct.unpack(">HB", payload[:3])
-        payload = payload[4:]
+        whose, payload = BOX, payload[4:]
         if sender != IN_THE_BOX:
             return None
     if kind != TEMPERATURE or len(payload) != 6:
         return None
     celsius = struct.unpack(">HHH", payload)[1] / 500 - 50
     # A wire that is off reads as one end or the other.
-    return celsius if -20 < celsius < 80 else None
+    return (whose, celsius) if -20 < celsius < 80 else None
 
 
 # -- the dock ----------------------------------------------------------------------
@@ -170,8 +170,8 @@ def open_port(path):
     return fd
 
 
-def listen(fd, heard, docked=False):
-    """Gives heard each temperature that comes, until the port goes or says
+def listen(fd, heard):
+    """Gives heard each temperature that comes, and whose it is, until the port goes or says
     nothing for a while."""
     frames, last = Frames(), time.monotonic()
     while time.monotonic() - last < STALE_S:
@@ -181,14 +181,14 @@ def listen(fd, heard, docked=False):
         if not data:
             raise OSError("the dock was unplugged")
         for frame in frames.feed(data):
-            celsius = temperature(message(frame), docked)
-            if celsius is not None:
+            got = temperature(message(frame))
+            if got is not None:
                 last = time.monotonic()
-                heard(celsius)
-    raise OSError("nothing from the Shimmer in the %s for %d s" % ("dock" if docked else "box", STALE_S))
+                heard(*got)
+    raise OSError("no temperature from the dock for %d s" % STALE_S)
 
 
-def read_dock(port, heard, docked=False):
+def read_dock(port, heard):
     """Reads the dock for good: one that isn't there, or goes, is tried again."""
     said = None
     while True:
@@ -198,7 +198,7 @@ def read_dock(port, heard, docked=False):
                 raise OSError("no dock is plugged in")
             fd = open_port(path)
             try:
-                listen(fd, heard, docked)
+                listen(fd, heard)
             finally:
                 os.close(fd)
         except (OSError, termios.error) as e:
@@ -208,20 +208,23 @@ def read_dock(port, heard, docked=False):
         time.sleep(3)
 
 
-def demo(now):
-    """A box that warms up over 20 minutes and then wanders about 27."""
+def demo(whose, now):
+    """A box that warms up over 20 minutes and then wanders about 27, and a
+    base station in the kitchen beside it."""
     minutes = now / 60 % 240
+    if whose == BASE:
+        return 22.4 + 0.5 * math.sin(minutes / 30) + 0.05 * math.sin(now)
     return 27 - 6 * math.exp(-minutes / 6) + 0.6 * math.sin(minutes / 14) + 0.05 * math.sin(now)
 
 
 # -- what is kept ------------------------------------------------------------------
 
-class Box:
-    """The readings: the newest, and a mean for each minute, in a file as
+class Sensor:
+    """One sensor's readings: the newest, and a mean for each minute, in a file as
     well, so a restart doesn't lose the graph."""
 
-    def __init__(self, path=None, low=LOW, high=HIGH, now=None):
-        self.path, self.low, self.high = path, low, high
+    def __init__(self, path=None, now=None):
+        self.path = path
         self.recent = collections.deque()
         self.minutes = collections.deque()
         self.minute, self.sum, self.count = None, 0.0, 0
@@ -290,8 +293,27 @@ class Box:
         with self.lock:
             minutes = list(self.minutes)
             at = self.recent[-1][0] if self.recent else minutes[-1][0] if minutes else None
-            return {"now": now, "celsius": self._celsius(now), "readAt": at,
-                    "low": self.low, "high": self.high, "minutes": minutes}
+            return {"celsius": self._celsius(now), "readAt": at, "minutes": minutes}
+
+
+class Box:
+    """Both sensors, and the range that the main one should be in: it is the
+    one the app shows large, and the phone is told about."""
+
+    def __init__(self, folder=None, main=BASE, low=LOW, high=HIGH):
+        self.main, self.low, self.high = main, low, high
+        self.sensors = {whose: Sensor(folder and os.path.join(folder, whose + ".csv")) for whose in (BASE, BOX)}
+
+    def add(self, whose, celsius, now):
+        self.sensors[whose].add(celsius, now)
+
+    def celsius(self, now):
+        return self.sensors[self.main].celsius(now)
+
+    def state(self, now):
+        first = sorted(self.sensors, key=lambda whose: whose != self.main)
+        return {"now": now, "low": self.low, "high": self.high,
+                "sensors": [dict(self.sensors[whose].state(now), id=whose) for whose in first]}
 
 
 class Watch:
@@ -385,7 +407,8 @@ def main():
     p.add_argument("--high", type=float, default=HIGH)
     p.add_argument("--ntfy", metavar="TOPIC", help="tell the phone when the box has been out of its range")
     p.add_argument("--ntfy-server", default="https://ntfy.sh")
-    p.add_argument("--docked", action="store_true", help="the docked Shimmer's own sensor, to try it with one")
+    p.add_argument("--main", choices=(BASE, BOX), default=BASE,
+                   help="the one that should be in the range: the base station's own (default), or the box's")
     p.add_argument("--demo", action="store_true", help="made-up readings, and nothing is kept")
     a = p.parse_args()
     if a.ntfy is not None and not re.match(r"^[A-Za-z0-9_-]{1,64}$", a.ntfy):
@@ -395,11 +418,13 @@ def main():
     if a.port and holds_in_reset(a.port):
         p.error("%s is the dock's first port, which holds the Shimmer in reset: use the second" % a.port)
     if a.demo:
-        box, now = Box(None, a.low, a.high), time.time()
-        box.minutes.extend((int(now // 60 - i) * 60, round(demo(now - i * 60), 2)) for i in range(180, 0, -1))
+        box, now = Box(None, a.main, a.low, a.high), time.time()
+        for whose, sensor in box.sensors.items():
+            sensor.minutes.extend((int(now // 60 - i) * 60, round(demo(whose, now - i * 60), 2))
+                                  for i in range(180, 0, -1))
     else:
         os.makedirs(a.dir, exist_ok=True)
-        box = Box(os.path.join(a.dir, "readings.csv"), a.low, a.high)
+        box = Box(a.dir, a.main, a.low, a.high)
     server = make_server(box, a.host, a.http_port)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     if a.ntfy and not a.demo:
@@ -409,9 +434,10 @@ def main():
           flush=True)
     try:
         while a.demo:
-            box.add(demo(time.time()), time.time())
+            for whose in box.sensors:
+                box.add(whose, demo(whose, time.time()), time.time())
             time.sleep(1)
-        read_dock(a.port, lambda celsius: box.add(celsius, time.time()), a.docked)
+        read_dock(a.port, lambda whose, celsius: box.add(whose, celsius, time.time()))
     except KeyboardInterrupt:
         pass
     finally:

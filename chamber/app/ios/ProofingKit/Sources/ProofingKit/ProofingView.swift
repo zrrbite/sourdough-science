@@ -5,7 +5,9 @@ import SwiftUI
 enum Look {
     static let paper = Color(red: 0.07, green: 0.06, blue: 0.05)
     static let card = Color(red: 0.15, green: 0.13, blue: 0.11)
-    static let crust = Color(red: 0.86, green: 0.62, blue: 0.35)
+    // The two lines, told apart by colour-blind eyes too.
+    static let box = Color(red: 0.79, green: 0.51, blue: 0.22)
+    static let base = Color(red: 0.36, green: 0.56, blue: 0.82)
     static let warm = Color(red: 0.95, green: 0.36, blue: 0.30)
     static let unsure = Color(red: 0.97, green: 0.80, blue: 0.30)
     static let right = Color(red: 0.42, green: 0.82, blue: 0.45)
@@ -15,8 +17,13 @@ enum Look {
     static let rule = Color(red: 0.42, green: 0.38, blue: 0.35)
 }
 
-/// The app's one screen: the box's temperature large, whether that is right,
-/// and how it has gone.
+extension ProofingReading.Place {
+    var name: String { self == .box ? "In the box" : "Base station" }
+    var colour: Color { self == .box ? Look.box : Look.base }
+}
+
+/// The app's one screen: the main temperature large, whether that is right,
+/// the other one, and how both have gone.
 public struct ProofingView: View {
     @ObservedObject var box: ProofingBox
     @State private var hours = 3
@@ -29,6 +36,7 @@ public struct ProofingView: View {
             Text("PROOFING BOX").font(.headline).foregroundStyle(Look.dim)
             if let reading = box.reading {
                 figure(reading)
+                ForEach(reading.others) { other($0) }
                 history(reading)
             } else {
                 searching
@@ -53,7 +61,8 @@ public struct ProofingView: View {
     private func figure(_ reading: ProofingReading) -> some View {
         let state = box.isFound ? reading.state : nil
         return VStack(alignment: .leading, spacing: 4) {
-            Text(state == nil ? "–" : degrees(reading.celsius ?? 0))
+            name(reading.main.id)
+            Text(state == nil ? "–" : degrees(reading.main.celsius ?? 0))
                 .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(state == nil ? Look.dim : .white)
                 .lineLimit(1)
@@ -62,7 +71,7 @@ public struct ProofingView: View {
             case .right: word("Just right", "checkmark.circle.fill", Look.right)
             case .cold: word("Too cold", "thermometer.snowflake", Look.cold)
             case .warm: word("Too warm", "thermometer.sun.fill", Look.warm)
-            case nil: word(silence(reading), "exclamationmark.triangle.fill", Look.unsure)
+            case nil: word(silence(reading.main), "exclamationmark.triangle.fill", Look.unsure)
             }
             Text("Should be \(whole(reading.range.lowerBound)) to \(whole(reading.range.upperBound)) °C")
                 .foregroundStyle(Look.dim)
@@ -78,57 +87,91 @@ public struct ProofingView: View {
         .font(.title2.weight(.semibold))
     }
 
-    private func silence(_ reading: ProofingReading) -> String {
+    /// Its name, with the colour of its line: the graph's legend.
+    private func name(_ place: ProofingReading.Place) -> some View {
+        HStack(spacing: 8) {
+            Capsule().fill(place.colour).frame(width: 16, height: 4)
+            Text(place.name).foregroundStyle(Look.dim)
+        }
+    }
+
+    private func other(_ sensor: ProofingReading.Sensor) -> some View {
+        HStack {
+            name(sensor.id)
+            Spacer()
+            if box.isFound, let celsius = sensor.celsius {
+                Text(degrees(celsius)).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(.white)
+            } else {
+                Text(silence(sensor)).foregroundStyle(Look.dim)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func silence(_ sensor: ProofingReading.Sensor) -> String {
         guard box.isFound else { return "Not in reach" }
-        return reading.readAt.map { "Nothing since \(clock($0))" } ?? "No reading yet"
+        return sensor.readAt.map { "Nothing since \(clock($0))" } ?? "No reading yet"
     }
 
     // MARK: How it has gone
 
     private func history(_ reading: ProofingReading) -> some View {
-        let points = reading.points(hours: hours)
+        let lines = reading.lines(hours: hours).filter { $0.points.count > 1 }
         return VStack(alignment: .leading, spacing: 12) {
             Picker("Time shown", selection: $hours) {
                 ForEach([1, 3, 12], id: \.self) { Text("\($0) h").tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            if points.count > 1 {
-                graph(points, reading.range)
-            } else {
+            if lines.isEmpty {
                 Text("The graph starts after a couple of minutes.").foregroundStyle(Look.dim)
+            } else {
+                graph(lines, reading.range)
             }
         }
         .padding()
         .background(Look.card, in: RoundedRectangle(cornerRadius: 18))
     }
 
-    private func graph(_ points: [ProofingReading.Point], _ range: ClosedRange<Double>) -> some View {
-        let shown = touched.flatMap { at in
-            points.min { abs($0.at.timeIntervalSince(at)) < abs($1.at.timeIntervalSince(at)) }
-        }
+    /// What a line has at the time touched.
+    private struct Touched: Identifiable {
+        let id: ProofingReading.Place
+        let point: ProofingReading.Point
+    }
+
+    private func graph(_ lines: [ProofingReading.Line], _ range: ClosedRange<Double>) -> some View {
+        let shown: [Touched] = touched.map { at in
+            lines.compactMap { line in nearest(line.points, at).map { Touched(id: line.id, point: $0) } }
+        } ?? []
+        let points = lines.flatMap(\.points)
         let all = points.map(\.celsius) + [range.lowerBound - 1, range.upperBound + 1]
+        let from = points.map(\.at).min() ?? .now
+        let to = points.map(\.at).max() ?? .now
         // A time is written from its place rightwards: past here it would be cut off.
-        let lastLabel = points[0].at.addingTimeInterval(0.82 * points[points.count - 1].at.timeIntervalSince(points[0].at))
+        let lastLabel = from.addingTimeInterval(0.82 * to.timeIntervalSince(from))
         return VStack(alignment: .leading, spacing: 8) {
-            Text(shown.map { "\(degrees($0.celsius)) at \(clock($0.at))" } ?? "Touch the graph for a time")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(shown == nil ? Look.dim : .white)
+            readout(shown)
             Chart {
                 RectangleMark(yStart: .value("From", range.lowerBound), yEnd: .value("To", range.upperBound))
                     .foregroundStyle(Look.right.opacity(0.14))
                     .accessibilityHidden(true)
-                ForEach(points) { point in
-                    LineMark(x: .value("Time", point.at), y: .value("Temperature", point.celsius),
-                             series: .value("Run", point.run))
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                        .foregroundStyle(Look.crust)
+                ForEach(lines) { line in
+                    ForEach(line.points) { point in
+                        LineMark(x: .value("Time", point.at), y: .value("Temperature", point.celsius),
+                                 series: .value("Run", "\(line.id.rawValue) \(point.run)"))
+                            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            .foregroundStyle(line.id.colour)
+                            .accessibilityLabel(line.id.name)
+                    }
                 }
-                if let shown {
-                    RuleMark(x: .value("Time", shown.at)).foregroundStyle(Look.rule).lineStyle(StrokeStyle(lineWidth: 1))
-                    PointMark(x: .value("Time", shown.at), y: .value("Temperature", shown.celsius))
+                if let first = shown.first {
+                    RuleMark(x: .value("Time", first.point.at)).foregroundStyle(Look.rule)
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                }
+                ForEach(shown) { it in
+                    PointMark(x: .value("Time", it.point.at), y: .value("Temperature", it.point.celsius))
                         .symbolSize(70)
-                        .foregroundStyle(Look.crust)
+                        .foregroundStyle(it.id.colour)
                 }
             }
             .chartYScale(domain: (all.min() ?? 20)...(all.max() ?? 30))
@@ -149,6 +192,31 @@ public struct ProofingView: View {
             .frame(height: 220)
             .accessibilityLabel("Temperature in the proofing box")
         }
+    }
+
+    /// The one nearest in time; nil where that is in a gap, or before the line starts.
+    private func nearest(_ points: [ProofingReading.Point], _ at: Date) -> ProofingReading.Point? {
+        points.min { abs($0.at.timeIntervalSince(at)) < abs($1.at.timeIntervalSince(at)) }
+            .flatMap { abs($0.at.timeIntervalSince(at)) <= 180 ? $0 : nil }
+    }
+
+    private func readout(_ shown: [Touched]) -> some View {
+        HStack(spacing: 14) {
+            if let first = shown.first {
+                Text(clock(first.point.at)).foregroundStyle(Look.dim)
+                ForEach(shown) { it in
+                    HStack(spacing: 6) {
+                        Capsule().fill(it.id.colour).frame(width: 12, height: 4)
+                        Text(degrees(it.point.celsius)).foregroundStyle(.white)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(it.id.name) \(degrees(it.point.celsius))")
+                }
+            } else {
+                Text("Touch the graph for a time").foregroundStyle(Look.dim)
+            }
+        }
+        .font(.subheadline.monospacedDigit())
     }
 
     private func clock(_ at: Date) -> String { at.formatted(date: .omitted, time: .shortened) }
