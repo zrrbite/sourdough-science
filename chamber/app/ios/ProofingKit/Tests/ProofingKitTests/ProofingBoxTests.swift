@@ -52,6 +52,17 @@ private func reading(_ celsius: String, seenAgo: Double = 1, fault: Bool = false
     #expect(try reading("null").points(hours: 1).isEmpty)
 }
 
+@Test func theGraphHasRoomAroundTheLine() throws {
+    func scale(_ celsius: Double) throws -> ClosedRange<Double> {
+        let r = try reading("27", minutes: [(2, 27), (1, celsius)])
+        return r.scale(r.points)
+    }
+    #expect(try scale(27) == 23...31)
+    #expect(try scale(23.8) == 23...31)
+    #expect(try scale(23.2) == 22...31)
+    #expect(try scale(31) == 23...32)
+}
+
 @Test func nothingFromTheBoxIsAnError() {
     let json = #"{"now": 5, "low": 25, "high": 29, "sensors": [{"id": "other", "celsius": 20, "minutes": []}]}"#
     #expect(throws: (any Error).self) { try JSONDecoder().decode(ProofingReading.self, from: Data(json.utf8)) }

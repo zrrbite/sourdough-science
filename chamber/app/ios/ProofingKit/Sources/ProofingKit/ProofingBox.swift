@@ -34,6 +34,13 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         return points.filter { last.timeIntervalSince($0.at) <= Double(hours) * 3600 }
     }
 
+    /// What the graph goes from and to: whole degrees, with room around the
+    /// line and the range, so that neither runs along the edge.
+    func scale(_ points: [Point]) -> ClosedRange<Double> {
+        let all = points.map(\.celsius) + [range.lowerBound - 1, range.upperBound + 1]
+        return ((all.min() ?? 0) - 0.5).rounded(.down)...((all.max() ?? 0) + 0.5).rounded(.up)
+    }
+
     private enum Key: String, CodingKey { case now, low, high, sensors }
 
     private struct Told: Decodable {

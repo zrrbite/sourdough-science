@@ -108,16 +108,16 @@ public struct ProofingView: View {
             if points.count < 2 {
                 Text("The graph starts after a couple of minutes.").foregroundStyle(Look.dim)
             } else {
-                graph(points, reading.range)
+                graph(points, reading.range, reading.scale(points))
             }
         }
         .padding()
         .background(Look.card, in: RoundedRectangle(cornerRadius: 18))
     }
 
-    private func graph(_ points: [ProofingReading.Point], _ range: ClosedRange<Double>) -> some View {
+    private func graph(_ points: [ProofingReading.Point], _ range: ClosedRange<Double>,
+                       _ scale: ClosedRange<Double>) -> some View {
         let shown = touched.flatMap { nearest(points, $0) }
-        let all = points.map(\.celsius) + [range.lowerBound - 1, range.upperBound + 1]
         let from = points.first?.at ?? .now
         let to = points.last?.at ?? .now
         // A time is written from its place rightwards: past here it would be cut off.
@@ -142,9 +142,9 @@ public struct ProofingView: View {
                         .foregroundStyle(Look.line)
                 }
             }
-            .chartYScale(domain: (all.min() ?? 20)...(all.max() ?? 30))
+            .chartYScale(domain: scale)
             .chartYAxis {
-                AxisMarks(values: [range.lowerBound, range.upperBound]) { mark in
+                AxisMarks(values: [scale.lowerBound, range.lowerBound, range.upperBound, scale.upperBound]) { mark in
                     AxisGridLine().foregroundStyle(Look.grid)
                     AxisValueLabel { Text("\(whole(mark.as(Double.self) ?? 0))°").foregroundStyle(Look.dim) }
                 }
