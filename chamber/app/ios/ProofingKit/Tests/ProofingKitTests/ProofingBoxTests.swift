@@ -57,9 +57,12 @@ private func reading(_ celsius: String, readAgo: Double = 1, minutes: Minutes = 
 }
 
 @Test func aFaultIsNoTemperature() throws {
-    let json = #"{"now": 5, "low": 25, "high": 29, "sensors": [{"id": "box", "name": "Box", "celsius": null, "fault": true, "readAt": 2, "minutes": []}]}"#
-    let r = try JSONDecoder().decode(ProofingReading.self, from: Data(json.utf8))
+    let json = #"{"now": 5, "low": 25, "high": 29, "sensors": [{"id": "box", "name": "Box", "celsius": null, "fault": true, "readAt": 2, "seenAt": 4, "minutes": []}]}"#
+    let decoder = JSONDecoder()
+    decoder.userInfo[ProofingReading.clock] = now
+    let r = try decoder.decode(ProofingReading.self, from: Data(json.utf8))
     #expect(r.main.isFaulty && r.state == nil)
+    #expect(r.main.readAt == now.addingTimeInterval(-3) && r.main.seenAt == now.addingTimeInterval(-1))
 }
 
 @Test func anUnknownSensorIsPassedOver() throws {

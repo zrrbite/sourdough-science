@@ -80,6 +80,9 @@ class Wire(unittest.TestCase):
                 self.assertEqual((state["celsius"], state["fault"]), (27.0, False) if at <= 30 else (None, True))
             sensor.add(None, 61)
             self.assertTrue(sensor.state(61)["fault"])
+            self.assertEqual((sensor.state(61)["readAt"], sensor.state(61)["seenAt"]), (0, 61))
+            sensor.seen(50)  # never back in time
+            self.assertEqual(sensor.state(61)["seenAt"], 61)
             self.assertFalse(sensor.state(61 + pb.STALE_S + 1)["fault"])  # silent now, whatever it was
             sensor.add(26.0, 62)
             self.assertEqual(sensor.state(62)["celsius"], 26.0)
@@ -98,7 +101,7 @@ class Dock(unittest.TestCase):
         class Monitor(BaseHTTPRequestHandler):
             pages = [{"box": [[100, 26.1], [160, 26.2]], "other": [], "otherByRadio": False}, {},
                      {"box": [[160, 26.2], [165, 26.3]], "other": [[90, 20], [165, 21.5]],
-                      "otherByRadio": True, "boxInfo": {"fault": True, "heard": None},
+                      "otherByRadio": True, "boxInfo": {"fault": False, "heard": 167},
                       "otherInfo": {"fault": True, "heard": 168}}]
 
             def do_GET(self):
@@ -109,7 +112,8 @@ class Dock(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
-        server, heard, placed = HTTPServer(("127.0.0.1", 0), Monitor), [], []
+        server, heard = HTTPServer(("127.0.0.1", 0), Monitor), []
+        placed, seen = [], {}
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
         class Enough(Exception):
@@ -121,10 +125,11 @@ class Dock(unittest.TestCase):
 
         with mock.patch.object(pb.time, "sleep", sleep), self.assertRaises(Enough):
             pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got),
-                            {pb.BOX: 100, pb.OTHER: 100}, placed.append)
+                            {pb.BOX: 100, pb.OTHER: 100}, placed.append, seen.__setitem__)
         server.shutdown()
         server.server_close()
         self.assertEqual(placed, [True, False])
+        self.assertEqual(seen, {pb.BOX: 167, pb.OTHER: 168})
         self.assertEqual(heard.pop(), (pb.OTHER, None, 168))
         self.assertEqual(heard, [(pb.BOX, 26.2, 160), (pb.BOX, 26.3, 165), (pb.OTHER, 21.5, 165)])
 
@@ -154,13 +159,15 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "readings.csv")
             box = pb.Sensor(path, now=t)
-            self.assertEqual(box.state(t), {"celsius": None, "fault": False, "readAt": None, "minutes": []})
+            self.assertEqual(box.state(t), {"celsius": None, "fault": False, "readAt": None, "seenAt": None,
+                                            "minutes": []})
             for i in range(150):
                 box.add(27.0 if i % 10 else 80.0, t + i)  # a spike now and then
             s = box.state(t + 150)
             self.assertEqual((s["celsius"], s["readAt"]), (27.0, t + 149))
             self.assertEqual([m[0] for m in s["minutes"]], [t, t + 60])
             self.assertIsNone(box.celsius(t + 149 + pb.STALE_S + 1))
+            self.assertEqual(pb.Sensor(path, now=t + 200).state(t + 200)["seenAt"], t + 60)
             with open(path, "a") as f:
                 f.write("rubbish\n%d,nan\n" % t)
             self.assertEqual(list(pb.Sensor(path, now=t + 200).minutes), s["minutes"])

@@ -23,6 +23,8 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         public let isFaulty: Bool
         /// When it last said a temperature; nil: never.
         public let readAt: Date?
+        /// When it last said anything, a fault too; nil: never.
+        public let seenAt: Date?
         /// A mean a minute, oldest first, up to half a day of them.
         public let points: [Point]
     }
@@ -63,6 +65,7 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
         let celsius: Double?
         let fault: Bool?
         let readAt: Double?
+        let seenAt: Double?
         let minutes: [[Double]]
     }
 
@@ -87,7 +90,8 @@ public struct ProofingReading: Decodable, Equatable, Sendable {
                     points.append(Point(at: date(last), celsius: minute[1], run: run))
                 }
                 return Sensor(id: place, name: told.name, celsius: told.celsius, isFaulty: told.fault ?? false,
-                              readAt: told.readAt.map(date), points: points)
+                              readAt: told.readAt.map(date), seenAt: (told.seenAt ?? told.readAt).map(date),
+                              points: points)
             }
         }
         guard let first = all.first else {

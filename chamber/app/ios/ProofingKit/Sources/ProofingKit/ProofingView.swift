@@ -74,6 +74,7 @@ public struct ProofingView: View {
             }
             Text("Should be \(whole(reading.range.lowerBound)) to \(whole(reading.range.upperBound)) °C")
                 .foregroundStyle(Look.dim)
+            lastSeen(reading.main)
         }
         .accessibilityElement(children: .combine)
     }
@@ -96,7 +97,10 @@ public struct ProofingView: View {
 
     private func other(_ sensor: ProofingReading.Sensor) -> some View {
         HStack {
-            name(sensor)
+            VStack(alignment: .leading, spacing: 4) {
+                name(sensor)
+                lastSeen(sensor)
+            }
             Spacer()
             if box.isFound, let celsius = sensor.celsius {
                 Text(degrees(celsius)).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(.white)
@@ -110,7 +114,17 @@ public struct ProofingView: View {
     private func silence(_ sensor: ProofingReading.Sensor) -> String {
         guard box.isFound else { return "Not in reach" }
         if sensor.isFaulty { return "Sensor fault" }
-        return sensor.readAt.map { "Nothing since \(clock($0))" } ?? "No reading yet"
+        return sensor.seenAt == nil ? "No reading yet" : "Silent"
+    }
+
+    /// To the second: one that is well is seen every few.
+    @ViewBuilder private func lastSeen(_ sensor: ProofingReading.Sensor) -> some View {
+        if let at = sensor.seenAt {
+            let day: Date.FormatStyle.DateStyle = Calendar.current.isDateInToday(at) ? .omitted : .abbreviated
+            Text("Last seen \(at.formatted(date: day, time: .standard))")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Look.dim)
+        }
     }
 
     // MARK: How it has gone

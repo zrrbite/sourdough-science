@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The temperature in the proofing box, for the iPhone app in ../ios.
 
-There are two of them: one in the box, which sends its temperature by radio
-every four seconds or so, and the base station in its USB dock, which passes
-that on and has a sensor of its own. This reads the dock, keeps half a day of it, a value a
-minute, and serves it to the app (GET /temperature.json) on the home Wi-Fi.
+There are two of them: the covered Shimmer, which sends its temperature by
+radio every four seconds or so, and the base station in its USB dock, which
+passes that on and has a sensor of its own. Either can be the one in the box.
+This reads the dock, keeps half a day of it, a value a minute, and serves
+it to the app (GET /temperature.json) on the home Wi-Fi.
 It runs wherever the dock is plugged in: on a Mac to try it, on the Pi for
 good. The app finds it by the name it gives itself there, not by address.
 
@@ -212,11 +213,11 @@ def read_dock(port, heard):
 MONITORS = {"box": BOX, "other": OTHER}  # its names for them
 
 
-def read_monitor(url, heard, since, placed):
+def read_monitor(url, heard, since, placed, seen):
     """The temperatures from monitor.py's page, which has the dock to itself
     while it runs. What it has kept comes first; since says from when, for
     each sensor. placed is told whether the one in the box is the one heard by
-    radio, which is the monitor's to say."""
+    radio, which is the monitor's to say, and seen when each last said anything."""
     said, hours = None, KEEP_S / 3600
     while True:
         try:
@@ -231,8 +232,10 @@ def read_monitor(url, heard, since, placed):
                 # It leaves out what can't be, and says that it did, also long
                 # after the last it heard: that time says if it is still so.
                 info = page.get(key + "Info") or {}
-                if info.get("fault") and info.get("heard"):
-                    heard(whose, None, info["heard"])
+                if info.get("heard"):
+                    seen(whose, info["heard"])
+                    if info.get("fault"):
+                        heard(whose, None, info["heard"])
             hours = 0.1
         except (OSError, ValueError, KeyError, TypeError) as e:
             if str(e) != said:
@@ -262,6 +265,7 @@ class Sensor:
         self.minutes = collections.deque()
         self.minute, self.sum, self.count = None, 0.0, 0
         self.fault_at = None
+        self.seen_at = None  # when it last said anything, right or not
         self.lock = threading.Lock()
         if path:
             self._load(time.time() if now is None else now)
@@ -285,9 +289,17 @@ class Sensor:
             f.writelines("%d,%.2f\n" % m for m in self.minutes)
         os.replace(self.path + ".new", self.path)
 
+    def seen(self, at):
+        with self.lock:
+            self._seen(at)
+
+    def _seen(self, at):
+        self.seen_at = at if self.seen_at is None else max(at, self.seen_at)
+
     def add(self, celsius, now):
         """One that can't be, or None, is told as a fault, and isn't kept."""
         with self.lock:
+            self._seen(now)
             if celsius is None or not CAN_BE[0] < celsius < CAN_BE[1]:
                 self.fault_at = now
                 return
@@ -335,7 +347,8 @@ class Sensor:
             celsius = self._celsius(now)
             faulty = self.fault_at is not None and now - self.fault_at <= STALE_S \
                 and (at is None or self.fault_at - at > SMOOTH_S)
-            return {"celsius": None if faulty else celsius, "fault": faulty, "readAt": at, "minutes": minutes}
+            return {"celsius": None if faulty else celsius, "fault": faulty, "readAt": at,
+                    "seenAt": at if self.seen_at is None else self.seen_at, "minutes": minutes}
 
 
 class Box:
@@ -348,6 +361,9 @@ class Box:
 
     def add(self, whose, celsius, now):
         self.sensors[whose].add(celsius, now)
+
+    def seen(self, whose, at):
+        self.sensors[whose].seen(at)
 
     def placed(self, by_radio):
         self.by_radio = by_radio
@@ -488,7 +504,7 @@ def main():
         if a.monitor:
             read_monitor(a.monitor, box.add, {whose: sensor.minutes[-1][0] + 60 if sensor.minutes else 0
                                               for whose, sensor in box.sensors.items()},
-                         box.placed)
+                         box.placed, box.seen)
         radio = BOX if a.docked == OTHER else OTHER
         read_dock(a.port, lambda by_radio, celsius: box.add(radio if by_radio else a.docked, celsius, time.time()))
     except KeyboardInterrupt:

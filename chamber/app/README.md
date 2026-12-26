@@ -23,7 +23,8 @@ one in the box, and the app says which it is. The server can't tell where they a
 goes by `monitor.py`, or, when it reads the dock itself, by `--docked box` if the base
 station is the one in the box.
 
-After a minute with nothing, the app says since when a sensor has been silent. One that
+Under each temperature is when that Shimmer was last seen, to the second. After a minute
+with nothing from it, its temperature gives way to "Silent". One that
 says what can't be, such as 81 °C, is shown as a fault: a wire may be off.
 
 **The sensors have not been checked against another thermometer.** Until they have,
