@@ -5,8 +5,12 @@
 <rect x="40" y="130" width="520" height="310" rx="6" fill="#e3e8ea" stroke="#3b2f2a" stroke-width="2" />
 <rect x="66" y="130" width="468" height="284" rx="2" fill="#ffffff" stroke="#3b2f2a" stroke-width="1.5" />
 <text x="40" y="92" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">Styrofoam box, lid closed</text>
-<rect x="84" y="400" width="432" height="12" rx="3" fill="#c0492b" stroke="#c0492b" stroke-width="2" />
-<path d="M150 358 V400 M450 358 V400 M130 358 H470" fill="none" stroke="#3b2f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="140" y="394" width="320" height="9" rx="3" fill="#c0492b" stroke="#c0492b" stroke-width="2" />
+<rect x="84" y="403" width="432" height="7" rx="2" fill="#b9c2c6" stroke="#7d888d" stroke-width="1" />
+<rect x="96" y="410" width="10" height="4" rx="1" fill="#3b2f2a" stroke="#3b2f2a" stroke-width="1" />
+<rect x="494" y="410" width="10" height="4" rx="1" fill="#3b2f2a" stroke="#3b2f2a" stroke-width="1" />
+<text x="100" y="392" text-anchor="start" font-size="13" fill="#7a6a60" font-weight="400">Tile</text>
+<path d="M150 358 V394 M450 358 V394 M130 358 H470" fill="none" stroke="#3b2f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M180 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M240 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M300 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -26,22 +30,22 @@
 <path d="M490 250 V123 H770 V300" fill="none" stroke="#8a5a9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <rect x="485" y="250" width="10" height="28" rx="4" fill="#8a5a9c" stroke="#8a5a9c" stroke-width="2" />
 <rect x="578" y="300" width="140" height="56" rx="6" fill="#fff" stroke="#3b2f2a" stroke-width="2" />
-<text x="648.0" y="324" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Inkbird</text>
+<text x="648.0" y="324" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Inkbird WiFi</text>
 <text x="648.0" y="344" text-anchor="middle" font-size="13" fill="#7a6a60" font-weight="400">27°C, controls</text>
 <rect x="740" y="300" width="120" height="56" rx="6" fill="#fff" stroke="#3b2f2a" stroke-width="2" />
 <text x="800.0" y="324" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Thermostat</text>
 <text x="800.0" y="344" text-anchor="middle" font-size="13" fill="#7a6a60" font-weight="400">30°C, backup</text>
-<path d="M516 406 H648 V356" fill="none" stroke="#c0492b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M460 398 H648 V356" fill="none" stroke="#c0492b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M740 328 H718" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M800 356 V384" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 <rect x="755" y="384" width="90" height="44" rx="6" fill="#eee" stroke="#3b2f2a" stroke-width="2" />
 <text x="800" y="412" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Wall</text>
-<text x="580" y="426" text-anchor="start" font-size="13" fill="#c0492b" font-weight="400">power to the mat</text>
+<text x="580" y="418" text-anchor="start" font-size="13" fill="#c0492b" font-weight="400">power to the mat</text>
 <circle cx="612" cy="155" r="7" fill="#c0492b"/>
 <text x="630" y="160" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Heat: the V2 mat</text>
 <circle cx="612" cy="187" r="7" fill="#2f6f9f"/>
 <text x="630" y="192" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Inkbird air probe</text>
 <circle cx="612" cy="219" r="7" fill="#8a5a9c"/>
 <text x="630" y="224" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Backup air probe</text>
-<text x="40" y="475" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">Shimmers 1 and 2 as before; Shimmer 3 sits in the dock at the Mac. If the box passes 30°C, the backup cuts all power.</text>
+<text x="40" y="475" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">The kitchen Pi reads the Inkbird over WiFi. If the box passes 30°C, the backup cuts all power. Shimmers as before.</text>
 </svg>

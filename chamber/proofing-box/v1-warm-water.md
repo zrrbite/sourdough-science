@@ -9,7 +9,7 @@ run, tell you when to refresh them.
 
 - [ ] Box, tub and sensors from the [shared list](README.md#the-parts-all-three-share)
 - [ ] Two 1 L bottles or jars with tight lids, safe for hot water. They must fit under the lid:
-      about 22 cm at most, or lying down
+      about 27 cm at most in the 50 L box, or lying down
 - [ ] A folded towel, to stand the tub on
 
 ## Set it up
@@ -27,10 +27,10 @@ How long 1 kg of dough that starts at 27°C stays at 25°C or above:
 
 | Water | Kitchen at 21°C | Kitchen at 18°C | Warmest air in the box, at 21°C |
 | --- | --- | --- | --- |
-| None | Under 1 h | About ½ h | 23°C |
-| 1 L at 50°C | 5–7½ h | 3–5 h | 28–30°C |
-| **2 L at 40°C** | **6–9 h** | **3½–5½ h** | **28–29°C** |
-| 2 L at 50°C | 8½ h or more | 5½–8½ h | 31–33°C |
+| None | Under 1 h | About ½ h | 22–23°C |
+| 1 L at 50°C | 5–7½ h | 2½–5 h | 28–30°C |
+| **2 L at 40°C** | **5½–9 h** | **3–5½ h** | **28–29°C** |
+| 2 L at 50°C | 8 h or more | 5–8½ h | 31–33°C |
 
 **Use 2 L at 40°C.** It lasts a little longer than 1 L at 50°C with a slightly lower peak. Two
 litres at 50°C overshoots.
