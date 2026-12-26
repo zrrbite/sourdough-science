@@ -22,8 +22,8 @@ are all arguing about.
   viewer and its telemetry from one origin, and optionally records a CSV.
 - **[`term/`](term/)** — the same run in a terminal, drawn with braille graphs. Follows the
   local listener, or replays a recorded CSV. No dependencies.
-- **[`app/`](app/)** — the proofing box's temperature on an iPhone, sent by a
-  Shimmer inside it to a docked one, and on by a small server on the Mac or the Pi.
+- **[`app/`](app/)** — the proofing box's temperature on an iPhone, read from
+  a Shimmer in its USB dock, and by radio from a second one, by a small server on the Mac or the Pi.
 - **Full instrument** — designed, not built:
   [`../docs/superpowers/specs/2026-09-13-fermentation-chamber-design.md`](../docs/superpowers/specs/2026-09-13-fermentation-chamber-design.md).
   ESP32, PID over a PTC heater, four probes, three independent safety layers,

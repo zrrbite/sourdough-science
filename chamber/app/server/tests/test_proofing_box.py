@@ -8,6 +8,8 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -20,8 +22,8 @@ CAUGHT = [("7e4500ffff000006005601d095980b97d5d07e", 26.59),
 # The older program's, with no temperature in it.
 CAUGHT_BY_RADIO = "7e4500ffff0000130057000154d300ae06ffffff00000000ca240000008a397e"
 
-# Made up, as the box's program is to send it: 27.0, at -60 dBm.
-FROM_THE_BOX = "7e4500ffff00000a0057000156f1002a96640b9575f97e"
+# Made up, as the second one's program is to send it: 27.0, at -60 dBm.
+FROM_THE_SECOND = "7e4500ffff00000a0057000156f1002a96640b9575f97e"
 
 
 def framed(body):
@@ -35,10 +37,10 @@ ODD = bytes([0x45, 0, 0xFF, 0xFF, 0, 1, 2, 0, 7, 0x7E, 0x7D])
 
 class Wire(unittest.TestCase):
     def test_both_are_heard_and_nobody_else(self):
-        everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + FROM_THE_BOX
+        everything = "".join(c for c, _ in CAUGHT) + CAUGHT_BY_RADIO + FROM_THE_SECOND
         said = [pb.message(f) for f in pb.Frames().feed(bytes.fromhex(everything))]
         got = [t and (t[0], round(t[1], 2)) for t in map(pb.temperature, said)]
-        self.assertEqual(got, [(pb.BASE, c) for _, c in CAUGHT] + [None, (pb.BOX, 27.0)])
+        self.assertEqual(got, [(pb.BASE, c) for _, c in CAUGHT] + [None, (pb.SECOND, 27.0)])
         kind, sender, payload = said[-1]
         for other in (b"\x00\x02" + payload[2:], payload[:-1], payload[:3], b""):
             self.assertIsNone(pb.temperature((kind, sender, other)))
@@ -79,11 +81,40 @@ class Dock(unittest.TestCase):
         for port in ("/dev/cu.usbserial-ABC1", "/dev/serial/by-id/usb-x-if01-port0"):
             self.assertFalse(pb.holds_in_reset(port))
 
+    def test_the_monitor_is_asked_and_nothing_is_heard_twice(self):
+        class Monitor(BaseHTTPRequestHandler):
+            points = [[100, 26.1], [160, 26.2]]
+
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"now": 170, "points": Monitor.points}).encode())
+                Monitor.points = Monitor.points + [[165, 26.3]]
+
+            def log_message(self, *args):
+                pass
+
+        server, heard = HTTPServer(("127.0.0.1", 0), Monitor), []
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        class Enough(Exception):
+            pass
+
+        def sleep(_):
+            if len(heard) > 1:
+                raise Enough
+
+        with mock.patch.object(pb.time, "sleep", sleep), self.assertRaises(Enough):
+            pb.read_monitor("http://127.0.0.1:%d/" % server.server_address[1], lambda *got: heard.append(got), 100)
+        server.shutdown()
+        server.server_close()
+        self.assertEqual(heard, [(pb.BASE, 26.2, 160), (pb.BASE, 26.3, 165)])
+
     def test_a_real_terminal_is_read_until_it_goes(self):
         ours, theirs = os.openpty()
         fd = pb.open_port(os.ttyname(theirs))
         os.close(theirs)
-        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_BOX))
+        os.write(ours, bytes.fromhex(CAUGHT[0][0] + FROM_THE_SECOND))
         heard = []
 
         def hear(whose, celsius):
@@ -94,7 +125,7 @@ class Dock(unittest.TestCase):
         with self.assertRaises(OSError):
             pb.listen(fd, hear)
         os.close(fd)
-        self.assertEqual(heard, [(pb.BASE, 26.59), (pb.BOX, 27.0)])
+        self.assertEqual(heard, [(pb.BASE, 26.59), (pb.SECOND, 27.0)])
 
 
 class Kept(unittest.TestCase):
@@ -131,8 +162,8 @@ class Kept(unittest.TestCase):
 
 class Served(unittest.TestCase):
     def test_the_app_is_answered(self):
-        now, box = time.time(), pb.Box(main=pb.BOX)
-        box.add(pb.BOX, 26.4, now)
+        now, box = time.time(), pb.Box(main=pb.SECOND)
+        box.add(pb.SECOND, 26.4, now)
         self.assertEqual(box.celsius(now), 26.4)
         self.assertIsNone(pb.Box().celsius(now))
         server = pb.make_server(box, "127.0.0.1", 0)
@@ -143,7 +174,7 @@ class Served(unittest.TestCase):
                 got = json.loads(r.read())
             self.assertEqual((got["low"], got["high"]), (25, 29))
             main, other = got["sensors"]
-            self.assertEqual((main["id"], main["celsius"]), ("box", 26.4))
+            self.assertEqual((main["id"], main["celsius"]), ("second", 26.4))
             self.assertAlmostEqual(main["readAt"], now, delta=1)
             self.assertEqual(other, {"id": "base", "celsius": None, "readAt": None, "minutes": []})
             with self.assertRaises(urllib.error.HTTPError) as e:

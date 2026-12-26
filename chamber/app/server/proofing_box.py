@@ -2,15 +2,16 @@
 """The temperature in the proofing box, for the iPhone app in ../ios.
 
 There can be two of them: the base station, a Shimmer in its USB dock, has a
-sensor of its own, and passes on what another Shimmer, in the box, sends by
-radio every four seconds or so. This reads the dock, keeps half a day of it, a value a
+sensor of its own, and passes on what a second Shimmer sends by radio every
+four seconds or so. This reads the dock, keeps half a day of it, a value a
 minute, and serves it to the app (GET /temperature.json) on the home Wi-Fi.
 It runs wherever the dock is plugged in: on a Mac to try it, on the Pi for
 good. The app finds it by the name it gives itself there, not by address.
 
     ./proofing_box.py                 # finds the dock
     ./proofing_box.py --port /dev/cu.usbserial-XXXX1
-    ./proofing_box.py --main box      # the one in the box is the one that counts
+    ./proofing_box.py --main second   # the second one is the one that counts
+    ./proofing_box.py --monitor http://localhost:8790   # while monitor.py has the dock
     ./proofing_box.py --demo          # no dock: a box warming up
 
 The dock has two serial ports. The first only programs the Shimmer, and
@@ -108,8 +109,8 @@ def message(frame):
 
 TEMPERATURE = 0x56  # from the base station: its own; by radio: the sender's
 BY_RADIO = 0x57  # a packet it heard: who sent it, its type, how strong it was, and what it said
-IN_THE_BOX = 1  # the sender in the box
-BASE, BOX = "base", "box"  # whose a temperature is, as the app is told
+SECOND_SENDS_AS = 1
+BASE, SECOND = "base", "second"  # whose a temperature is, as the app is told
 
 
 def temperature(said):
@@ -122,8 +123,8 @@ def temperature(said):
     whose, (kind, _, payload) = BASE, said
     if kind == BY_RADIO and len(payload) >= 4:
         sender, kind = struct.unpack(">HB", payload[:3])
-        whose, payload = BOX, payload[4:]
-        if sender != IN_THE_BOX:
+        whose, payload = SECOND, payload[4:]
+        if sender != SECOND_SENDS_AS:
             return None
     if kind != TEMPERATURE or len(payload) != 6:
         return None
@@ -208,11 +209,31 @@ def read_dock(port, heard):
         time.sleep(3)
 
 
+def read_monitor(url, heard, since=0):
+    """The base station's temperature from monitor.py's page, which has the
+    dock to itself while it runs. What it has kept comes first."""
+    said, hours = None, KEEP_S / 3600
+    while True:
+        try:
+            with urllib.request.urlopen("%s/data?hours=%g" % (url.rstrip("/"), hours), timeout=10) as r:
+                points = [(float(at), float(celsius)) for at, celsius in json.loads(r.read())["points"]]
+            for at, celsius in points:
+                if at > since:
+                    since = at
+                    heard(BASE, celsius, at)
+            hours = 0.1
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            if str(e) != said:
+                said = str(e)
+                print("no answer from the monitor: %s; trying again" % said, file=sys.stderr, flush=True)
+        time.sleep(5)
+
+
 def demo(whose, now):
-    """A box that warms up over 20 minutes and then wanders about 27, and a
-    base station in the kitchen beside it."""
+    """A box that warms up over 20 minutes and then wanders about 27, and the
+    second one in the kitchen beside it."""
     minutes = now / 60 % 240
-    if whose == BASE:
+    if whose == SECOND:
         return 22.4 + 0.5 * math.sin(minutes / 30) + 0.05 * math.sin(now)
     return 27 - 6 * math.exp(-minutes / 6) + 0.6 * math.sin(minutes / 14) + 0.05 * math.sin(now)
 
@@ -302,7 +323,7 @@ class Box:
 
     def __init__(self, folder=None, main=BASE, low=LOW, high=HIGH):
         self.main, self.low, self.high = main, low, high
-        self.sensors = {whose: Sensor(folder and os.path.join(folder, whose + ".csv")) for whose in (BASE, BOX)}
+        self.sensors = {whose: Sensor(folder and os.path.join(folder, whose + ".csv")) for whose in (BASE, SECOND)}
 
     def add(self, whose, celsius, now):
         self.sensors[whose].add(celsius, now)
@@ -407,8 +428,9 @@ def main():
     p.add_argument("--high", type=float, default=HIGH)
     p.add_argument("--ntfy", metavar="TOPIC", help="tell the phone when the box has been out of its range")
     p.add_argument("--ntfy-server", default="https://ntfy.sh")
-    p.add_argument("--main", choices=(BASE, BOX), default=BASE,
-                   help="the one that should be in the range: the base station's own (default), or the box's")
+    p.add_argument("--main", choices=(BASE, SECOND), default=BASE,
+                   help="the one that should be in the range: the base station's own (default), or the second's")
+    p.add_argument("--monitor", metavar="URL", help="ask monitor.py for the base station's, and leave the dock alone")
     p.add_argument("--demo", action="store_true", help="made-up readings, and nothing is kept")
     a = p.parse_args()
     if a.ntfy is not None and not re.match(r"^[A-Za-z0-9_-]{1,64}$", a.ntfy):
@@ -437,6 +459,9 @@ def main():
             for whose in box.sensors:
                 box.add(whose, demo(whose, time.time()), time.time())
             time.sleep(1)
+        if a.monitor:
+            kept = box.sensors[BASE].minutes
+            read_monitor(a.monitor, box.add, kept[-1][0] + 60 if kept else 0)
         read_dock(a.port, lambda whose, celsius: box.add(whose, celsius, time.time()))
     except KeyboardInterrupt:
         pass

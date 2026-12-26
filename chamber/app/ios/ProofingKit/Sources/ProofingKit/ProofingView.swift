@@ -6,7 +6,7 @@ enum Look {
     static let paper = Color(red: 0.07, green: 0.06, blue: 0.05)
     static let card = Color(red: 0.15, green: 0.13, blue: 0.11)
     // The two lines, told apart by colour-blind eyes too.
-    static let box = Color(red: 0.79, green: 0.51, blue: 0.22)
+    static let second = Color(red: 0.79, green: 0.51, blue: 0.22)
     static let base = Color(red: 0.36, green: 0.56, blue: 0.82)
     static let warm = Color(red: 0.95, green: 0.36, blue: 0.30)
     static let unsure = Color(red: 0.97, green: 0.80, blue: 0.30)
@@ -18,8 +18,8 @@ enum Look {
 }
 
 extension ProofingReading.Place {
-    var name: String { self == .box ? "In the box" : "Base station" }
-    var colour: Color { self == .box ? Look.box : Look.base }
+    var name: String { self == .second ? "Second Shimmer" : "Base station" }
+    var colour: Color { self == .second ? Look.second : Look.base }
 }
 
 /// The app's one screen: the main temperature large, whether that is right,

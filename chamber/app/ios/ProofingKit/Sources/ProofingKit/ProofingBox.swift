@@ -2,8 +2,8 @@ import Foundation
 
 /// The temperatures, as ../server/proofing_box.py tells them.
 public struct ProofingReading: Decodable, Equatable, Sendable {
-    /// Where a sensor is: the docked Shimmer has one, and the one in the box.
-    public enum Place: String, Sendable { case base, box }
+    /// Whose a sensor is: the docked Shimmer has one, and the second one, heard by radio.
+    public enum Place: String, Sendable { case base, second }
     public enum State: Sendable { case cold, right, warm }
 
     public struct Point: Equatable, Identifiable, Sendable {
