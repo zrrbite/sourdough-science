@@ -98,6 +98,9 @@ outlets, each rated 10 A, a range of −50 to 99°C, and high and low temperatur
 - **No log** on its own. The chamber's collector can read an Inkbird Bluetooth
   thermometer's broadcasts, so one of those adds the record (`chamber/README`).
 
+For a worked 27°C design with an ITC-308 and a heat mat, see
+[`chamber/proofing-box`](../chamber/proofing-box/v3-inkbird.md).
+
 ### Chamber Stage 0
 
 This repository's own build: a Raspberry Pi, a ceramic heat emitter, a smart plug and an

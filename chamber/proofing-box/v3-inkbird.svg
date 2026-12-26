@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Helvetica, Arial, sans-serif" role="img"><title>V3: Inkbird</title><desc>Cross-section as in V2. Power runs from the wall through the backup thermostat, then the Inkbird, then the mat. Each has its own air probe.</desc>
+<rect width="960" height="520" fill="#fdfaf5"/>
+<text x="30" y="38" text-anchor="start" font-size="21" fill="#3b2f2a" font-weight="700">V3: Inkbird</text>
+<rect x="40" y="104" width="520" height="26" rx="6" fill="#e3e8ea" stroke="#3b2f2a" stroke-width="2" />
+<rect x="40" y="130" width="520" height="310" rx="6" fill="#e3e8ea" stroke="#3b2f2a" stroke-width="2" />
+<rect x="66" y="130" width="468" height="284" rx="2" fill="#ffffff" stroke="#3b2f2a" stroke-width="1.5" />
+<text x="40" y="92" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">Styrofoam box, lid closed</text>
+<rect x="84" y="400" width="432" height="12" rx="3" fill="#c0492b" stroke="#c0492b" stroke-width="2" />
+<path d="M150 358 V400 M450 358 V400 M130 358 H470" fill="none" stroke="#3b2f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M180 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M240 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M300 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M360 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M420 392 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#c0492b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="100" y="350" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">Rack</text>
+<rect x="205" y="216" width="190" height="140" rx="6" fill="#f4f1ea" stroke="#3b2f2a" stroke-width="2" />
+<path d="M209 352 V272 Q300 252 391 272 V352 Z" fill="#e8cf9f"/>
+<text x="300" y="318" text-anchor="middle" font-size="16" fill="#3b2f2a" font-weight="700">Dough</text>
+<path d="M209 232 L345 260" fill="none" stroke="#3b2f2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="209" cy="232" r="5" fill="#3b2f2a"/>
+<g transform="translate(262 240.0) rotate(10)"><rect x="-20" y="-17" width="44" height="19" rx="4" fill="#3f7d4e" stroke="#3f7d4e" stroke-width="2" /><text x="2" y="-2" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">2</text></g>
+<rect x="396" y="286" width="20" height="42" rx="4" fill="#3f7d4e" stroke="#3f7d4e" stroke-width="2" />
+<text x="406" y="312" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">1</text>
+<path d="M456 250 V117 H590 V300" fill="none" stroke="#2f6f9f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="451" y="250" width="10" height="28" rx="4" fill="#2f6f9f" stroke="#2f6f9f" stroke-width="2" />
+<path d="M490 250 V123 H770 V300" fill="none" stroke="#8a5a9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="485" y="250" width="10" height="28" rx="4" fill="#8a5a9c" stroke="#8a5a9c" stroke-width="2" />
+<rect x="578" y="300" width="140" height="56" rx="6" fill="#fff" stroke="#3b2f2a" stroke-width="2" />
+<text x="648.0" y="324" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Inkbird</text>
+<text x="648.0" y="344" text-anchor="middle" font-size="13" fill="#7a6a60" font-weight="400">27°C, controls</text>
+<rect x="740" y="300" width="120" height="56" rx="6" fill="#fff" stroke="#3b2f2a" stroke-width="2" />
+<text x="800.0" y="324" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Thermostat</text>
+<text x="800.0" y="344" text-anchor="middle" font-size="13" fill="#7a6a60" font-weight="400">30°C, backup</text>
+<path d="M516 406 H648 V356" fill="none" stroke="#c0492b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M740 328 H718" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M800 356 V384" fill="none" stroke="#3b2f2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="755" y="384" width="90" height="44" rx="6" fill="#eee" stroke="#3b2f2a" stroke-width="2" />
+<text x="800" y="412" text-anchor="middle" font-size="15" fill="#3b2f2a" font-weight="700">Wall</text>
+<text x="580" y="426" text-anchor="start" font-size="13" fill="#c0492b" font-weight="400">power to the mat</text>
+<circle cx="612" cy="155" r="7" fill="#c0492b"/>
+<text x="630" y="160" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Heat: the V2 mat</text>
+<circle cx="612" cy="187" r="7" fill="#2f6f9f"/>
+<text x="630" y="192" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Inkbird air probe</text>
+<circle cx="612" cy="219" r="7" fill="#8a5a9c"/>
+<text x="630" y="224" text-anchor="start" font-size="15" fill="#3b2f2a" font-weight="700">Backup air probe</text>
+<text x="40" y="475" text-anchor="start" font-size="14" fill="#7a6a60" font-weight="400">Shimmers 1 and 2 as before; Shimmer 3 sits in the dock at the Mac. If the box passes 30°C, the backup cuts all power.</text>
+</svg>
