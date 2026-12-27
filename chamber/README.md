@@ -22,6 +22,9 @@ are all arguing about.
   viewer and its telemetry from one origin, and optionally records a CSV.
 - **[`term/`](term/)** — the same run in a terminal, drawn with braille graphs. Follows the
   local listener, or replays a recorded CSV. No dependencies.
+- **[`proofing-box/`](proofing-box/)** — designed, not built: a simple 27°C styrofoam box for
+  proofing dough, in three versions: warm water, heat mat, Inkbird. Shimmer sensors watch the
+  temperature and the rise.
 - **Full instrument** — designed, not built:
   [`../docs/superpowers/specs/2026-09-13-fermentation-chamber-design.md`](../docs/superpowers/specs/2026-09-13-fermentation-chamber-design.md).
   ESP32, PID over a PTC heater, four probes, three independent safety layers,
