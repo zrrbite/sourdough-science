@@ -35,12 +35,15 @@ How long 1 kg of dough that starts at 27°C stays at 25°C or above:
 **Use 2 L at 40°C.** It lasts a little longer than 1 L at 50°C with a slightly lower peak. Two
 litres at 50°C overshoots.
 
+The box counts as right from 25 to 28°C. With 2 L at 40°C the air can touch that upper limit
+in the first hour, so look at the reading then, and take one bottle out if it stays above 28°C.
+
 ## When to act
 
 | Reading | Do this |
 | --- | --- |
 | Tub wall below 25.5°C and the dough has a way to go | Refresh **one** bottle with 40°C water |
-| Tub wall above 29°C | Take one bottle out |
+| Tub wall above 28°C | Take one bottle out |
 | Dough has risen as far as the recipe asks | Take it out, whatever the clock says |
 
 Refresh one bottle at a time. Replacing both while they are still warm pushes the box past
