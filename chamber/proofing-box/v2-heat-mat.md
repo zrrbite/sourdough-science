@@ -52,7 +52,7 @@ and a covered tub.
 
 - [ ] Run it for 3 hours with a tub of water in place of the dough, while you are at home.
 - [ ] Write down the highest and lowest air temperature. The mat stays warm after it switches
-      off, so expect some overshoot. If the peaks pass 29°C, set the thermostat a degree lower.
+      off, so expect some overshoot. If the peaks pass 28°C, set the thermostat a degree lower.
 - [ ] Feel the foam under and beside the mat every 30 minutes. Warm is fine. Stop if it is hot, soft
       or marked.
 - [ ] Pull the probe out into the room and check that the mat switches **on**. That is this

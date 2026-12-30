@@ -45,7 +45,7 @@ has slipped out of the box, would keep the mat heating.
 | TS | Target | 25°C | **27.0** | Heating stops here. The 25 December plan uses 26 for bread and 27 for starter |
 | HD | Heating differential | 2.0 | **0.5** | Heating restarts at TS − HD, so at 26.5°C. The default would let it fall to 25°C |
 | CD | Cooling differential | 2.0 | 2.0 | Not used |
-| AH | High alarm | 90°C | **29** | 2°C above the target, so it warns before the backup trips. That plan had 35°C, which is late for a 27°C proof |
+| AH | High alarm | 90°C | **28** | 1°C above the target and the top of the 25 to 28°C range, so it warns before the backup trips. That plan had 35°C, which is late for a 27°C proof |
 | AL | Low alarm | −40°C | **24** | Catches an open lid or a dead mat. It will also sound while a cold box warms up |
 | PT | Compressor delay | See the manual | **0** | Only matters for cooling |
 | CA | Calibration | 0 | Your offset | From a stirred ice bath, which is 0°C |
@@ -89,7 +89,7 @@ connection at a time.
       Set it back to 30°C.
 - [ ] **Power cut:** unplug everything for a minute. Both devices should come back **with their
       settings and switched on**. If the thermostat does not, it cannot be the backup.
-- [ ] **Overshoot:** run 3 hours with a tub of water. If the air peaks near 29°C, lower TS by
+- [ ] **Overshoot:** run 3 hours with a tub of water. If the air peaks near 28°C, lower TS by
       half a degree so that the alarm and backup stay quiet.
 - [ ] **Probe fault:** by the manual, a broken probe stops the heating and sounds the buzzer. A
       probe that has merely fallen out of the box does neither, and this is what the backup's
